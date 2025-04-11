@@ -1,7 +1,5 @@
 server:
   port: 8092
-  servlet:
-    context-path: /api/transfer
 management:
   server:
     port: 8191
@@ -24,3 +22,24 @@ spring:
     drop-first: false
   application:
     name: transfer-app
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    listener:
+      ack-mode: manual
+  jpa:
+    hibernate:
+      ddl-auto: update
+  autoconfigure:
+    exclude [0]: org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+    exclude[1]: org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+
+
+
+
