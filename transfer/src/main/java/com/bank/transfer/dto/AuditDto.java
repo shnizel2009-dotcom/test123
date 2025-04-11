@@ -22,7 +22,7 @@ public class AuditDto {
 
     OperationType operationType;
 
-    String createBy;
+    String createdBy;
 
     String modifiedBy;
 
