@@ -15,7 +15,6 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CardTransferDto extends TransferDto {
-
     Long cardNumber;
 
     @Override
