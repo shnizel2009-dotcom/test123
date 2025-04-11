@@ -3,3 +3,6 @@ spring:
     name: authorization-app
   profiles:
     active: local
+
+jwt:
+  secret-key: mySecretKeymySecretKeymySecretKeymySecretKey
