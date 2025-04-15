@@ -1,9 +1,11 @@
 package com.bank.authorization.services;
 
 import com.bank.authorization.dto.UserDto;
+import com.bank.authorization.entity.Role;
 import com.bank.authorization.entity.User;
 import com.bank.authorization.mapper.UserMapper;
 import com.bank.authorization.repository.UserRepository;
+import com.bank.authorization.util.JwtTokenGeneration;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +20,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final JwtTokenGeneration tokenGeneration;
 
 
     @Transactional

@@ -2,6 +2,7 @@ package com.bank.authorization.util;
 
 
 import com.bank.authorization.dto.UserDto;
+import com.bank.authorization.entity.Role;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -35,12 +36,24 @@ public class JwtTokenGeneration {
     public String generationToken(UserDto userDto) {
         return Jwts.builder()
                 .subject(userDto.getProfileId().toString())
+                .claim("role", userDto.getRoles().name())
                 .claim("profileID", userDto.getProfileId())
                 .issuedAt(Date.from(Instant.now()))
                 .expiration(Date.from(
                         Instant.now().plusSeconds(3600)))
                 .signWith(key)
                 .compact();
+    }
+
+    public Role extractUserRole(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+
+        String roleName = claims.get("role", String.class);
+        return Role.valueOf(roleName);
     }
 
     public String extractProfId(String token) {

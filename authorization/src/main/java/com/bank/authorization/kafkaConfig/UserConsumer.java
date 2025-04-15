@@ -18,12 +18,21 @@ public class UserConsumer {
     private final JwtTokenFilter jwtTokenFilter;
     private final UserService userService;
 
+    private static final String NO_RIGHTS = "Недостаточно прав для выполнения операции.";
+    private static final String TOKEN_VALIDATION_FAILED = "JWT токен невалиден, запрос отклонен.";
+    public static final String KAFKA_PROCESSING_ERROR = "Ошибка при обработке сообщения в Kafka: {}";
+
+
     @KafkaListener(topics = "user.create", groupId = "user-group")
     public void listenCreate(ConsumerRecord<String, UserDto> record) {
-        log.info("Получено сообщение: {}", record.value());  //
+        log.info("Получено сообщение о создании пользователя " +
+                ", выполняем проверку токена и прав доступа.");  //
 
         if (!jwtTokenFilter.validateAndExtractToken(record.headers())) {
-            log.error("JWT токен невалиден, запрос отклонен.");
+            log.error(TOKEN_VALIDATION_FAILED);
+            return;
+        } else if (!jwtTokenFilter.roleAuth(record.headers())) {
+            log.error(NO_RIGHTS);
             return;
         }
 
@@ -32,18 +41,22 @@ public class UserConsumer {
             userService.createUser(userDto);
             log.info("Пользователь успешно создан: {}", userDto.getRoles());
         } catch (Exception e) {
-            log.error("Ошибка при обработке сообщения в Kafka: {}", e.getMessage(), e);
-            throw new RuntimeException("Ошибка при обработке сообщения в Kafka", e);
+            log.error(KAFKA_PROCESSING_ERROR, e.getMessage(), e);
+            throw new RuntimeException();
         }
     }
 
     @KafkaListener(topics = "user.update", groupId = "user-group")
     public void listenUpdate(ConsumerRecord<String, UserDto> record) {
         log.info("Получено сообщение об обновлении пользователя ." +
-                "Выполняем проверку токена");
+                "Выполняем проверку токена  и прав доступа ");
 
         if (!jwtTokenFilter.validateAndExtractToken(record.headers())) {
-            log.error("JWT токен невалиден, запрос отклонен.");
+            log.error(TOKEN_VALIDATION_FAILED);
+            return;
+        }
+        if (!jwtTokenFilter.roleAuth(record.headers())) {
+            log.error(NO_RIGHTS);
             return;
         }
         UserDto userDto = record.value();
@@ -51,18 +64,22 @@ public class UserConsumer {
             userService.updateUser(userDto.getProfileId(), userDto);
             log.info("Пользователь успешно обновлен ");
         } catch (Exception e) {
-            log.error("Ошибка при обработке сообщения в Kafka: {}", e.getMessage(), e);
-            throw new RuntimeException("Ошибка при обработке сообщения в Kafka", e);
+            log.error(KAFKA_PROCESSING_ERROR, e.getMessage(), e);
+            throw new RuntimeException();
         }
     }
 
     @KafkaListener(topics = "user.delete", groupId = "user-group")
     public void listenDelete(ConsumerRecord<String, UserDto> record) {
-        log.info("Получено сообщение об удалении пользователя ." + record.value() +
-                "Выполняем проверку токена");
+        log.info("Получено сообщение об удалении пользователя ." +
+                "Выполняем проверку токена и прав доступа ");
 
         if (!jwtTokenFilter.validateAndExtractToken(record.headers())) {
-            log.error("JWT токен невалиден, запрос отклонен.");
+            log.error(TOKEN_VALIDATION_FAILED);
+            return;
+        }
+        if (!jwtTokenFilter.roleAuth(record.headers())) {
+            log.error(NO_RIGHTS);
             return;
         }
 
@@ -71,8 +88,8 @@ public class UserConsumer {
             userService.deleteUser(userDto.getProfileId());
             log.info("Удален пользователь с номером " + userDto.getProfileId());
         } catch (Exception e) {
-            log.error("Ошибка при обработке сообщения в Kafka: {}", e.getMessage(), e);
-            throw new RuntimeException("Ошибка при обработке сообщения в Kafka", e);
+            log.error(KAFKA_PROCESSING_ERROR, e.getMessage(), e);
+            throw new RuntimeException();
         }
     }
 
@@ -82,7 +99,7 @@ public class UserConsumer {
                 "Выполняем проверку токена");
 
         if (!jwtTokenFilter.validateAndExtractToken(record.headers())) {
-            log.error("JWT токен невалиден, запрос отклонен.");
+            log.error(TOKEN_VALIDATION_FAILED);
             return;
         }
         UserDto userDto = record.value();
@@ -91,8 +108,8 @@ public class UserConsumer {
             log.info("Получен пользователь с ProfileId :" + userDto.getProfileId() + " и с ролью: " + " "
                     + userDto.getRoles());
         } catch (Exception e) {
-            log.error("Ошибка при обработке сообщения в Kafka: {}", e.getMessage(), e);
-            throw new RuntimeException("Ошибка при обработке сообщения в Kafka", e);
+            log.error(KAFKA_PROCESSING_ERROR, e.getMessage(), e);
+            throw new RuntimeException(e);
         }
     }
 }

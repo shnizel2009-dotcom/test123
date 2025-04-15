@@ -1,6 +1,7 @@
 package com.bank.authorization.util;
 
 import com.bank.authorization.audit.AuthenticationService;
+import com.bank.authorization.entity.Role;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.common.header.Header;
@@ -10,12 +11,11 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @Slf4j
 @Component
-public class JwtTokenFilter  {
+public class JwtTokenFilter {
 
     private final JwtTokenGeneration tokenGeneration;
     private final AuthenticationService authenticationService;
     public static final String AUTHORIZATION_HEADER = "Authorization";
-
 
 
     public String extractTokenFromHeaders(Headers headers) {
@@ -58,4 +58,14 @@ public class JwtTokenFilter  {
         return false;
     }
 
+    public boolean roleAuth(Headers headers) {
+        Role role = tokenGeneration.extractUserRole(extractTokenFromHeaders(headers));
+        if (role.equals(Role.ADMIN)) {
+            log.info("Права Администратора предоставлены ");
+            return true;
+        } else {
+            log.info("Ошибка - у вас нет доступа!");
+            return false;
+        }
+    }
 }
