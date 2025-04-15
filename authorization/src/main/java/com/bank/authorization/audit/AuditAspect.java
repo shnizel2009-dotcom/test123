@@ -6,6 +6,7 @@ import com.bank.authorization.entity.User;
 import com.bank.authorization.repository.UserRepository;
 import com.bank.authorization.services.AuditService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.OffsetDateTime;
 
+@RequiredArgsConstructor
 @Slf4j
 @Aspect
 @Component
@@ -26,17 +28,7 @@ public class AuditAspect {
     private final AuditService auditService;
     private final UserRepository userRepository;
 
-
-    @Autowired
-    public AuditAspect(AuditService auditService
-            , UserRepository userRepository) {
-        this.auditService = auditService;
-        this.userRepository = userRepository;
-
-    }
-
-
-    @AfterReturning("execution(* com.bank.authorization.services.UserServiceImpl.createUser(..))")
+    @AfterReturning("execution(* com.bank.authorization.services.UserService.createUser(..))")
     public void logCreateAudit(JoinPoint joinPoint) {
         Object[] args = joinPoint.getArgs();
         UserDto userDto = (UserDto) args[0];
@@ -65,7 +57,7 @@ public class AuditAspect {
         }
     }
 
-    @AfterReturning("execution(* com.bank.authorization.services.UserServiceImpl.updateUser(..))")
+    @AfterReturning("execution(* com.bank.authorization.services.UserService.updateUser(..))")
     public void logUpdateAudit(JoinPoint joinPoint) {
         Object[] args = joinPoint.getArgs();
         Long profileId = (Long) args[0];
@@ -81,12 +73,12 @@ public class AuditAspect {
         auditDto.setEntityType(entityType);
         auditDto.setOperationType(operationType);
         auditDto.setCreatedBy(getTokenFromSecurityContext());
-        auditDto.setModifiedBy(getTokenFromSecurityContext());
+        auditDto.setModifiedBy(auditDto.getCreatedBy());
         auditDto.setCreatedAt(createdAt);
         auditDto.setModifiedAt(modifiedAt);
         auditDto.setNewEntityJson(newEntityJson);
         auditDto.setEntityJson(entityJson);
-        log.info(">>> Аудит: метод updateUser успешно выполнен для profileId: " + profileId);
+        log.info("Аудит: метод updateUser успешно выполнен для profileId: " + profileId);
         try {
             User oldUser = userRepository.findByProfileId(profileId)
                     .orElseThrow(() -> new IllegalArgumentException

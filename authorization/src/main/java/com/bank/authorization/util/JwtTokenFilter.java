@@ -1,12 +1,13 @@
 package com.bank.authorization.util;
 
 import com.bank.authorization.audit.AuthenticationService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.common.header.Header;
 import org.apache.kafka.common.header.Headers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
+@RequiredArgsConstructor
 @Slf4j
 @Component
 public class JwtTokenFilter  {
@@ -15,17 +16,12 @@ public class JwtTokenFilter  {
     private final AuthenticationService authenticationService;
     public static final String AUTHORIZATION_HEADER = "Authorization";
 
-    @Autowired
-    public JwtTokenFilter(JwtTokenGeneration tokenGeneration, AuthenticationService authenticationService) {
-        this.tokenGeneration = tokenGeneration;
-        this.authenticationService = authenticationService;
-    }
+
 
     public String extractTokenFromHeaders(Headers headers) {
         Header header = headers.lastHeader(AUTHORIZATION_HEADER);
         if (header != null) {
             String token = new String(header.value());
-            log.info("Токен до обрезания " + token);
             if (token.startsWith("Bearer")) {
                 return token.substring(7);
             }

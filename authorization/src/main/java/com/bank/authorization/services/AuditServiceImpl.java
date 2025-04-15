@@ -3,18 +3,15 @@ package com.bank.authorization.services;
 import com.bank.authorization.audit.AuditRepository;
 import com.bank.authorization.dto.AuditDto;
 import com.bank.authorization.entity.Audit;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+@RequiredArgsConstructor
 @Service
 public class AuditServiceImpl implements AuditService {
 
     private final AuditRepository auditRepository;
 
-    @Autowired
-    public AuditServiceImpl(AuditRepository auditRepository) {
-        this.auditRepository = auditRepository;
-    }
 
     @Override
     public void audit(AuditDto auditDTO) {

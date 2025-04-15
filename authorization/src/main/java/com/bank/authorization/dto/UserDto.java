@@ -2,21 +2,27 @@ package com.bank.authorization.dto;
 
 import com.bank.authorization.entity.Role;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Builder
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @NotNull
 public class  UserDto {
-    @NotNull
+
+    @NotNull(message = "Поле roles не может пустым")
     Role roles;
-    @NotNull
+    @NotNull(message = "Поле profile_id не может пустым")
+    @Size(max = 500, message = "profileId  должен быть < 500")
     Long profileId;
-    @NotNull
+    @NotNull(message = "Поле password не может пустым")
     String password;
 }

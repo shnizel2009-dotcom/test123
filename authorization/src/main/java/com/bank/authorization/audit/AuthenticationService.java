@@ -1,6 +1,7 @@
 package com.bank.authorization.audit;
 
 import com.bank.authorization.util.JwtTokenGeneration;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -10,18 +11,13 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 
+@RequiredArgsConstructor
 @Slf4j
 @Service
 public class  AuthenticationService {
 
 
     private final JwtTokenGeneration jwtTokenGeneration;
-
-    @Autowired
-    public AuthenticationService(JwtTokenGeneration jwtTokenGeneration) {
-        this.jwtTokenGeneration = jwtTokenGeneration;
-
-    }
 
     public void authenticateWithToken(String token) {
         String profileId = jwtTokenGeneration.extractProfId(token);
