@@ -3,13 +3,14 @@ package com.bank.authorization.kafkaConfig;
 import com.bank.authorization.dto.UserDto;
 import com.bank.authorization.services.UserService;
 import com.bank.authorization.util.JwtTokenFilter;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
-
+@RequiredArgsConstructor
 @Slf4j
 @Service
 public class UserConsumer {
@@ -17,30 +18,22 @@ public class UserConsumer {
     private final JwtTokenFilter jwtTokenFilter;
     private final UserService userService;
 
-    @Autowired
-    public UserConsumer(JwtTokenFilter jwtTokenFilter
-            , UserService userService) {
-        this.jwtTokenFilter = jwtTokenFilter;
-        this.userService = userService;
-    }
-
     @KafkaListener(topics = "user.create", groupId = "user-group")
     public void listenCreate(ConsumerRecord<String, UserDto> record) {
+        log.info("Получено сообщение: {}", record.value());  //
+
+        if (!jwtTokenFilter.validateAndExtractToken(record.headers())) {
+            log.error("JWT токен невалиден, запрос отклонен.");
+            return;
+        }
+
+        UserDto userDto = record.value();
         try {
-            log.info("Получено сообщение: {}", record.value());  //
-
-            if (!jwtTokenFilter.validateAndExtractToken(record.headers())) {
-                log.error("JWT токен невалиден, запрос отклонен.");
-                return;
-            }
-
-            UserDto userDto = record.value();
-            log.info("Создаем пользователя с данными: {}", userDto);
             userService.createUser(userDto);
-
             log.info("Пользователь успешно создан: {}", userDto.getRoles());
         } catch (Exception e) {
             log.error("Ошибка при обработке сообщения в Kafka: {}", e.getMessage(), e);
+            throw new RuntimeException("Ошибка при обработке сообщения в Kafka", e);
         }
     }
 
@@ -54,8 +47,13 @@ public class UserConsumer {
             return;
         }
         UserDto userDto = record.value();
-        userService.updateUser(userDto.getProfileId(), userDto);
-        log.info("Пользователь успешно обновлен ");
+        try {
+            userService.updateUser(userDto.getProfileId(), userDto);
+            log.info("Пользователь успешно обновлен ");
+        } catch (Exception e) {
+            log.error("Ошибка при обработке сообщения в Kafka: {}", e.getMessage(), e);
+            throw new RuntimeException("Ошибка при обработке сообщения в Kafka", e);
+        }
     }
 
     @KafkaListener(topics = "user.delete", groupId = "user-group")
@@ -67,9 +65,15 @@ public class UserConsumer {
             log.error("JWT токен невалиден, запрос отклонен.");
             return;
         }
+
         UserDto userDto = record.value();
-        userService.deleteUser(userDto.getProfileId());
-        log.info("Удален пользователь с номером " + userDto.getProfileId());
+        try {
+            userService.deleteUser(userDto.getProfileId());
+            log.info("Удален пользователь с номером " + userDto.getProfileId());
+        } catch (Exception e) {
+            log.error("Ошибка при обработке сообщения в Kafka: {}", e.getMessage(), e);
+            throw new RuntimeException("Ошибка при обработке сообщения в Kafka", e);
+        }
     }
 
     @KafkaListener(topics = "user.get", groupId = "user-group")
@@ -82,8 +86,13 @@ public class UserConsumer {
             return;
         }
         UserDto userDto = record.value();
-        userService.findByProfileId(userDto.getProfileId());
-        log.info("Получен пользователь с ProfileId :" + userDto.getProfileId() + " и с ролью: " + " "
-                + userDto.getRoles());
+        try {
+            userService.findByProfileId(userDto.getProfileId());
+            log.info("Получен пользователь с ProfileId :" + userDto.getProfileId() + " и с ролью: " + " "
+                    + userDto.getRoles());
+        } catch (Exception e) {
+            log.error("Ошибка при обработке сообщения в Kafka: {}", e.getMessage(), e);
+            throw new RuntimeException("Ошибка при обработке сообщения в Kafka", e);
+        }
     }
 }
