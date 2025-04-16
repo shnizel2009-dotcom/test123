@@ -1,10 +1,9 @@
 package com.bank.authorization.services;
 
-import com.bank.authorization.audit.AuditRepository;
+import com.bank.authorization.repository.AuditRepository;
 import com.bank.authorization.dto.AuditDto;
 import com.bank.authorization.entity.Audit;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @Service

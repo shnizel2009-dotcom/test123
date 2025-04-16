@@ -5,15 +5,13 @@ import com.bank.authorization.dto.UserDto;
 import com.bank.authorization.entity.User;
 import com.bank.authorization.repository.UserRepository;
 import com.bank.authorization.services.AuditService;
+import com.bank.authorization.util.AuthenticationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.time.OffsetDateTime;
@@ -27,8 +25,10 @@ public class AuditAspect {
 
     private final AuditService auditService;
     private final UserRepository userRepository;
+    private final AuthenticationService authenticationService;
 
-    @AfterReturning("execution(* com.bank.authorization.services.UserService.createUser(..))")
+
+    @AfterReturning("execution(* com.bank.authorization.services.UserServiceImpl.createUser(..))")
     public void logCreateAudit(JoinPoint joinPoint) {
         Object[] args = joinPoint.getArgs();
         UserDto userDto = (UserDto) args[0];
@@ -43,8 +43,8 @@ public class AuditAspect {
         AuditDto auditDto = new AuditDto();
         auditDto.setEntityType(entityType);
         auditDto.setOperationType(operationType);
-        auditDto.setCreatedBy(getTokenFromSecurityContext());
-        auditDto.setModifiedBy(getTokenFromSecurityContext());
+        auditDto.setCreatedBy(authenticationService.getTokenFromSecurityContext());
+        auditDto.setModifiedBy(authenticationService.getTokenFromSecurityContext());
         auditDto.setCreatedAt(createdAt);
         auditDto.setModifiedAt(modifiedAt);
         auditDto.setNewEntityJson(newEntityJson);
@@ -57,7 +57,7 @@ public class AuditAspect {
         }
     }
 
-    @AfterReturning("execution(* com.bank.authorization.services.UserService.updateUser(..))")
+    @AfterReturning("execution(* com.bank.authorization.services.UserServiceImpl.updateUser(..))")
     public void logUpdateAudit(JoinPoint joinPoint) {
         Object[] args = joinPoint.getArgs();
         Long profileId = (Long) args[0];
@@ -72,13 +72,13 @@ public class AuditAspect {
         AuditDto auditDto = new AuditDto();
         auditDto.setEntityType(entityType);
         auditDto.setOperationType(operationType);
-        auditDto.setCreatedBy(getTokenFromSecurityContext());
-        auditDto.setModifiedBy(auditDto.getCreatedBy());
+        auditDto.setCreatedBy(authenticationService.getTokenFromSecurityContext());
+        auditDto.setModifiedBy(authenticationService.getTokenFromSecurityContext());
         auditDto.setCreatedAt(createdAt);
         auditDto.setModifiedAt(modifiedAt);
         auditDto.setNewEntityJson(newEntityJson);
         auditDto.setEntityJson(entityJson);
-        log.info("Аудит: метод updateUser успешно выполнен для profileId: " + profileId);
+        log.info(">>> Аудит: метод updateUser успешно выполнен для profileId: " + profileId);
         try {
             User oldUser = userRepository.findByProfileId(profileId)
                     .orElseThrow(() -> new IllegalArgumentException
@@ -95,16 +95,6 @@ public class AuditAspect {
         } catch (Exception e) {
             log.error(">>> Ошибка в auditService.audit: " + e.getMessage());
         }
-    }
-
-    public String getTokenFromSecurityContext() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication.getPrincipal() != null) {
-            log.info("Данные для заполнения аудита извлечены");
-            return (String) authentication.getPrincipal();
-        }
-        log.error("Пользователь не аутентифицирован ");
-        return null;
     }
 
 }

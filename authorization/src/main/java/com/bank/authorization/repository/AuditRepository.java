@@ -1,4 +1,4 @@
-package com.bank.authorization.audit;
+package com.bank.authorization.repository;
 
 import com.bank.authorization.entity.Audit;
 import org.springframework.data.jpa.repository.JpaRepository;

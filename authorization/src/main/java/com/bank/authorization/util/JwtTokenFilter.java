@@ -1,12 +1,10 @@
 package com.bank.authorization.util;
 
-import com.bank.authorization.audit.AuthenticationService;
 import com.bank.authorization.entity.Role;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.common.header.Header;
 import org.apache.kafka.common.header.Headers;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @Slf4j
