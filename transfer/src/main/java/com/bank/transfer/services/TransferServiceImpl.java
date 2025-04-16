@@ -76,7 +76,7 @@ public class TransferServiceImpl implements TransferService {
             try {
                 accountTransferRepository.save(accountTransfer);
             } catch (DataIntegrityViolationException e) {
-                throw new RuntimeException("Error saving account transfer.", e);
+                throw new DatabaseException("Error saving account transfer.", e);
             }
             try {
                 transferProducer.sendAccountTransfer(transferMapper.toDto(accountTransfer));
