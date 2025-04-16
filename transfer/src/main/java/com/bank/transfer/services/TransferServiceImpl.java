@@ -39,7 +39,7 @@ public class TransferServiceImpl implements TransferService {
     public void processTransfer(AntiFraudTransferDto dto) {
         if (dto.getIsSuspicious() || dto.getIsBlocked()) {
             log.error("Is suspicious or blocked");
-        } else if (dto.getEntityType().equals(EntityType.PHONE.toString())) {
+        } else if (dto.getEntityType().equals(EntityType.PHONE)) {
             PhoneTransfer phoneTransfer = phoneTransferRepository.findById(dto.getTransferId()).orElseThrow(
                     () -> new EntityNotFoundException("Phone transfer not found")
             );
@@ -54,7 +54,7 @@ public class TransferServiceImpl implements TransferService {
                 log.error("Error sending phone transfer.", e);
                 throw new RuntimeException(e);
             }
-        } else if (dto.getEntityType().equals(EntityType.CARD.toString())) {
+        } else if (dto.getEntityType().equals(EntityType.CARD)) {
             CardTransfer cardTransfer = cardTransferRepository.findById(dto.getTransferId()).orElseThrow(
                     () -> new EntityNotFoundException("Card transfer not found")
             );
@@ -106,7 +106,7 @@ public class TransferServiceImpl implements TransferService {
         AntiFraudTransferDto antiFraudTransferDto = new AntiFraudTransferDto();
         antiFraudTransferDto.setTransferId(savedId);
         antiFraudTransferDto.setAmount(dto.getAmount());
-        antiFraudTransferDto.setEntityType(dto.getEntityType().toString());
+        antiFraudTransferDto.setEntityType(dto.getEntityType());
         transferProducer.getAntiFraudCheckUp(antiFraudTransferDto);
     }
 }

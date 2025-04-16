@@ -1,5 +1,6 @@
 package com.bank.transfer.dto;
 
+import com.bank.transfer.enums.EntityType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,7 +21,7 @@ public class AntiFraudTransferDto {
 
     BigDecimal amount;
 
-    String entityType;
+    EntityType entityType;
 
     Boolean isBlocked;
 
