@@ -1,5 +1,6 @@
 package com.bank.transfer.dto;
 
+import com.bank.transfer.enums.EntityType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,7 +19,7 @@ public class PhoneTransferDto extends TransferDto {
     Long phoneNumber;
 
     @Override
-    public String getEntityType() {
-        return "PHONE";
+    public EntityType getEntityType() {
+        return EntityType.PHONE;
     }
 }

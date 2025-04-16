@@ -1,5 +1,6 @@
 package com.bank.transfer.dto;
 
+import com.bank.transfer.enums.EntityType;
 import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -22,5 +23,5 @@ public abstract class TransferDto {
     @NotNull
     Long accountDetailsId;
 
-    public abstract String getEntityType();
+    public abstract EntityType getEntityType();
 }

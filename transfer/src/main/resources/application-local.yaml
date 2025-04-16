@@ -15,14 +15,18 @@ spring:
     url: jdbc:postgresql://localhost:5433/postgres
     username: postgres
     password: password
+
   liquibase:
     default-schema: transfer
     change-log: db/changelog/db.changelog-master.yaml
     enabled: true
     drop-first: false
+
   application:
     name: transfer-app
+
   kafka:
+    bootstrap-servers: localhost:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -30,16 +34,25 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        spring.json.trusted.packages: "*"
+        spring.json.trusted.packages: "com.bank.transfer.dto"
     listener:
       ack-mode: manual
+
   jpa:
     hibernate:
       ddl-auto: update
+
   autoconfigure:
     exclude [0]: org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
     exclude[1]: org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
 
-
-
-
+kafka:
+  topics:
+    transfer-account: transfer.account
+    transfer-card: transfer.card
+    transfer-phone: transfer.phone
+    suspicious-create: suspicious-transfers.create
+    suspicious-update: suspicious-transfers.update
+    request-transfer: request.transfer
+    audit: audit
+  group-id: my_group

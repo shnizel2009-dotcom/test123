@@ -1,7 +1,8 @@
 package com.bank.transfer.services;
 
 import com.bank.transfer.entities.Audit;
-import com.bank.transfer.operation_type.OperationType;
+import com.bank.transfer.enums.OperationType;
+import com.bank.transfer.exceptions.GetIdException;
 import com.bank.transfer.repositories.AuditRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -45,7 +46,8 @@ public class AuditServiceImpl implements AuditService {
             return (Long) entity.getClass().getMethod("getId").invoke(entity);
         } catch (EntityNotFoundException | NoSuchMethodException | IllegalAccessException |
                  InvocationTargetException e) {
-            throw new RuntimeException("Entity ID not found", e);
+            log.error("ID сущности {} не найдено", entity);
+            throw new GetIdException("Entity ID not found", e);
         }
     }
 
@@ -56,6 +58,7 @@ public class AuditServiceImpl implements AuditService {
             auditRepository.save(audit);
         } catch (DataIntegrityViolationException e) {
             log.error("Error saving audit", e);
+            throw new DataIntegrityViolationException("Error saving audit", e);
         }
     }
 
@@ -69,6 +72,7 @@ public class AuditServiceImpl implements AuditService {
             auditRepository.save(audit);
         } catch (DataIntegrityViolationException e) {
             log.error("Error updating audit", e);
+            throw new DataIntegrityViolationException("Error updating audit", e);
         }
     }
 

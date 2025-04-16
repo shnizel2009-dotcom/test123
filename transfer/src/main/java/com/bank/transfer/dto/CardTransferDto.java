@@ -1,5 +1,6 @@
 package com.bank.transfer.dto;
 
+import com.bank.transfer.enums.EntityType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,7 +19,7 @@ public class CardTransferDto extends TransferDto {
     Long cardNumber;
 
     @Override
-    public String getEntityType() {
-        return "CARD";
+    public EntityType getEntityType() {
+        return EntityType.CARD;
     }
 }

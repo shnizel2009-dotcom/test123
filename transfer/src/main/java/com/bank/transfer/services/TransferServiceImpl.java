@@ -8,7 +8,9 @@ import com.bank.transfer.dto.TransferDto;
 import com.bank.transfer.entities.AccountTransfer;
 import com.bank.transfer.entities.CardTransfer;
 import com.bank.transfer.entities.PhoneTransfer;
-import com.bank.transfer.kafka.TransferProducer;
+import com.bank.transfer.enums.EntityType;
+import com.bank.transfer.exceptions.DatabaseException;
+import com.bank.transfer.kafka.producer.TransferProducer;
 import com.bank.transfer.mappers.TransferMapper;
 import com.bank.transfer.repositories.AccountTransferRepository;
 import com.bank.transfer.repositories.CardTransferRepository;
@@ -37,25 +39,35 @@ public class TransferServiceImpl implements TransferService {
     public void processTransfer(AntiFraudTransferDto dto) {
         if (dto.getIsSuspicious() || dto.getIsBlocked()) {
             log.error("Is suspicious or blocked");
-        } else if (dto.getEntityType().equals("PHONE")) {
+        } else if (dto.getEntityType().equals(EntityType.PHONE.toString())) {
             PhoneTransfer phoneTransfer = phoneTransferRepository.findById(dto.getTransferId()).orElseThrow(
                     () -> new EntityNotFoundException("Phone transfer not found")
             );
             try {
                 phoneTransferRepository.save(phoneTransfer);
-                transferProducer.sendPhoneTransfer(transferMapper.toDto(phoneTransfer));
-            } catch (DataIntegrityViolationException | KafkaProducerException e) {
-                throw new RuntimeException("Error saving phone transfer.", e);
+            } catch (DataIntegrityViolationException e) {
+                throw new DatabaseException("Error saving phone transfer.", e);
             }
-        } else if (dto.getEntityType().equals("CARD")) {
+            try {
+                transferProducer.sendPhoneTransfer(transferMapper.toDto(phoneTransfer));
+            } catch (KafkaProducerException e) {
+                log.error("Error sending phone transfer.", e);
+                throw new RuntimeException(e);
+            }
+        } else if (dto.getEntityType().equals(EntityType.CARD.toString())) {
             CardTransfer cardTransfer = cardTransferRepository.findById(dto.getTransferId()).orElseThrow(
                     () -> new EntityNotFoundException("Card transfer not found")
             );
             try {
                 cardTransferRepository.save(cardTransfer);
+            } catch (DataIntegrityViolationException e) {
+                throw new DatabaseException("Error saving card transfer.", e);
+            }
+            try {
                 transferProducer.sendCardTransfer(transferMapper.toDto(cardTransfer));
-            } catch (DataIntegrityViolationException | KafkaProducerException e) {
-                throw new RuntimeException("Error saving card transfer.", e);
+            } catch (KafkaProducerException e) {
+                log.error("Error sending card transfer.", e);
+                throw new RuntimeException(e);
             }
         } else {
             AccountTransfer accountTransfer = accountTransferRepository.findById(dto.getTransferId()).orElseThrow(
@@ -63,9 +75,14 @@ public class TransferServiceImpl implements TransferService {
             );
             try {
                 accountTransferRepository.save(accountTransfer);
-                transferProducer.sendAccountTransfer(transferMapper.toDto(accountTransfer));
-            } catch (DataIntegrityViolationException | KafkaProducerException e) {
+            } catch (DataIntegrityViolationException e) {
                 throw new RuntimeException("Error saving account transfer.", e);
+            }
+            try {
+                transferProducer.sendAccountTransfer(transferMapper.toDto(accountTransfer));
+            } catch (KafkaProducerException e) {
+                log.error("Error sending account transfer.", e);
+                throw new RuntimeException(e);
             }
         }
     }
@@ -73,11 +90,11 @@ public class TransferServiceImpl implements TransferService {
     @Override
     public void requestAntiFraud(TransferDto dto) {
         Long savedId;
-        if (dto.getEntityType().equals("PHONE")) {
+        if (dto.getEntityType().equals(EntityType.PHONE)) {
             PhoneTransfer phoneTransfer = transferMapper.toEntity((PhoneTransferDto) dto);
             phoneTransferRepository.save(phoneTransfer);
             savedId = phoneTransfer.getId();
-        } else if (dto.getEntityType().equals("CARD")) {
+        } else if (dto.getEntityType().equals(EntityType.CARD)) {
             CardTransfer cardTransfer = transferMapper.toEntity((CardTransferDto) dto);
             cardTransferRepository.save(cardTransfer);
             savedId = cardTransfer.getId();
@@ -89,7 +106,7 @@ public class TransferServiceImpl implements TransferService {
         AntiFraudTransferDto antiFraudTransferDto = new AntiFraudTransferDto();
         antiFraudTransferDto.setTransferId(savedId);
         antiFraudTransferDto.setAmount(dto.getAmount());
-        antiFraudTransferDto.setEntityType(dto.getEntityType());
+        antiFraudTransferDto.setEntityType(dto.getEntityType().toString());
         transferProducer.getAntiFraudCheckUp(antiFraudTransferDto);
     }
 }

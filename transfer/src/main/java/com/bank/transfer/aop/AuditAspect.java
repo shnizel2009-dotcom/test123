@@ -33,6 +33,7 @@ public class AuditAspect {
     public Object auditSave(ProceedingJoinPoint joinPoint) throws Throwable {
         Object entity = joinPoint.getArgs()[0];
         if (entity == null) {
+            log.error("Entity is null");
             throw new IllegalArgumentException("Entity must not be null");
         }
         String entityJson = objectMapper.writeValueAsString(entity);
@@ -45,6 +46,7 @@ public class AuditAspect {
     public Object auditUpdate(ProceedingJoinPoint joinPoint) throws Throwable {
         Object entity = joinPoint.getArgs()[0];
         if (entity == null) {
+            log.error("Entity is null.");
             throw new IllegalArgumentException("Entity must not be null");
         }
         String entityJson = objectMapper.writeValueAsString(entity);

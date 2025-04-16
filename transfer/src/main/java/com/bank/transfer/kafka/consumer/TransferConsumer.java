@@ -1,4 +1,4 @@
-package com.bank.transfer.kafka;
+package com.bank.transfer.kafka.consumer;
 
 import com.bank.transfer.dto.AntiFraudTransferDto;
 import com.bank.transfer.dto.TransferDto;
@@ -12,12 +12,12 @@ import org.springframework.stereotype.Component;
 public class TransferConsumer {
     private final TransferService transferService;
 
-    @KafkaListener(topics = "request.transfer", groupId = "my_group")
+    @KafkaListener(topics = "${kafka.topics.request-transfer}", groupId = "${kafka.group-id}")
     public void checkUpTransfer(TransferDto dto) {
         transferService.requestAntiFraud(dto);
     }
 
-    @KafkaListener(topics = "suspicious-transfers.update", groupId = "my_group")
+    @KafkaListener(topics = "${kafka.topics.suspicious-update}", groupId = "${kafka.group-id}")
     public void confirmTransfer(AntiFraudTransferDto dto) {
         transferService.processTransfer(dto);
     }

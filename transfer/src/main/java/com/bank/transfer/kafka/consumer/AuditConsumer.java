@@ -1,4 +1,4 @@
-package com.bank.transfer.kafka;
+package com.bank.transfer.kafka.consumer;
 
 import com.bank.transfer.dto.AuditDto;
 import com.bank.transfer.entities.Audit;
@@ -15,8 +15,8 @@ public class AuditConsumer {
     private final AuditService auditService;
     private final AuditMapper auditMapper;
 
-    @KafkaListener(topics = "audit", groupId = "my_group")
-    public void consume(AuditDto dto) {
+    @KafkaListener(topics = "${kafka.topics.audit}", groupId = "${kafka.group-id}")
+    public void consumeAudit(AuditDto dto) {
         Audit audit = auditMapper.toEntity(dto);
         auditService.saveAudit(audit);
     }
