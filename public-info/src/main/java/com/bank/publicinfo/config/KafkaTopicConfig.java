@@ -111,24 +111,5 @@ public class KafkaTopicConfig {
         return topic("public-info.certificate.get");
     }
 
-    @Bean
-    public NewTopic createAuditTopic() {
-        return topic("public-info.audit.create");
-    }
-
-    @Bean
-    public NewTopic updateAuditTopic() {
-        return topic("public-info.audit.update");
-    }
-
-    @Bean
-    public NewTopic deleteAuditTopic() {
-        return topic("public-info.audit.delete");
-    }
-
-    @Bean
-    public NewTopic getAuditTopic() {
-        return topic("public-info.audit.get");
-    }
 }
 
