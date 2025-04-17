@@ -54,6 +54,7 @@
                         <exclude>com/bank/publicinfo/mapper/**</exclude>
                         <exclude>com/bank/publicinfo/exception/**</exclude>
                         <exclude>com/bank/publicinfo/repository/**</exclude>
+                        <exclude>com/bank/publicinfo/aop/**</exclude>
                     </excludes>
                 </configuration>
             </plugin>
