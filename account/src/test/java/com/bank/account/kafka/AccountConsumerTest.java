@@ -1,7 +1,6 @@
-package com.bank.account;
+package com.bank.account.kafka;
 
 import com.bank.account.dto.AccountDto;
-import com.bank.account.kafka.AccountConsumer;
 import com.bank.account.services.AccountService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 
@@ -58,7 +58,7 @@ class AccountConsumerTest {
         final Long passportId = 1L;
         accountDto.setPassportId(passportId);
 
-        doThrow(new RuntimeException("Test exception")).when(accountService).createAccount(accountDto);
+        doThrow(new RuntimeException("Test exception")).when(accountService).createAccount(any(AccountDto.class));
 
         assertThrows(RuntimeException.class, () -> accountConsumer.consumeCreateEvent(accountDto));
         verify(accountService).createAccount(accountDto);

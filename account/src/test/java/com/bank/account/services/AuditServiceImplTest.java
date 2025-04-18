@@ -1,10 +1,9 @@
-package com.bank.account;
+package com.bank.account.services;
 
 import com.bank.account.dto.AuditDto;
 import com.bank.account.entities.Audit;
 import com.bank.account.mappers.AuditMapper;
 import com.bank.account.repositories.AuditRepository;
-import com.bank.account.services.AuditServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

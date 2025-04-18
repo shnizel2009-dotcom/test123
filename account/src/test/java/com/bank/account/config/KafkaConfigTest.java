@@ -1,6 +1,5 @@
-package com.bank.account;
+package com.bank.account.config;
 
-import com.bank.account.config.KafkaConfig;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,18 +21,20 @@ class KafkaConfigTest {
 
     private KafkaConfig kafkaConfig;
 
-    private final String localHost = "localhost:9092";
+    private static final String LOCALHOST = "localhost:9092";
+
+    private static final String GROUP_ID = "account-group";
 
     @BeforeEach
     void setUp() {
-        kafkaConfig = new KafkaConfig(localHost);
+        kafkaConfig = new KafkaConfig(LOCALHOST);
     }
 
     @Test
     void producerFactory() {
         final ProducerFactory<String, Object> factory = kafkaConfig.producerFactory();
         final Map<String, Object> config = factory.getConfigurationProperties();
-        assertEquals(localHost, config.get(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG));
+        assertEquals(LOCALHOST, config.get(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG));
         assertEquals(org.apache.kafka.common.serialization.StringSerializer.class,
                 config.get(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG));
     }
@@ -42,8 +43,8 @@ class KafkaConfigTest {
     void consumerFactory() {
         final ConsumerFactory<String, Object> factory = kafkaConfig.consumerFactory();
         final Map<String, Object> config = factory.getConfigurationProperties();
-        assertEquals(localHost, config.get(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG));
-        assertEquals("account-group", config.get(ConsumerConfig.GROUP_ID_CONFIG));
+        assertEquals(LOCALHOST, config.get(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG));
+        assertEquals(GROUP_ID, config.get(ConsumerConfig.GROUP_ID_CONFIG));
     }
 
     @Test

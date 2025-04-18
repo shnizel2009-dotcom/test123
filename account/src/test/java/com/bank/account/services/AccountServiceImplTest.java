@@ -1,11 +1,10 @@
-package com.bank.account;
+package com.bank.account.services;
 
 import com.bank.account.dto.AccountDto;
 import com.bank.account.entities.Account;
 import com.bank.account.kafka.AccountProducer;
 import com.bank.account.mappers.AccountMapper;
 import com.bank.account.repositories.AccountRepository;
-import com.bank.account.services.AccountServiceImpl;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,7 +1,6 @@
-package com.bank.account;
+package com.bank.account.kafka;
 
 import com.bank.account.dto.AccountDto;
-import com.bank.account.kafka.AccountProducer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

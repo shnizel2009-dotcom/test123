@@ -1,6 +1,5 @@
-package com.bank.account;
+package com.bank.account.exception_handler;
 
-import com.bank.account.exception_handler.GlobalExceptionHandler;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @ExtendWith(MockitoExtension.class)
 class GlobalExceptionHandlerTest {
@@ -24,6 +24,7 @@ class GlobalExceptionHandlerTest {
                 exceptionHandler.handleEntityNotFoundException(new EntityNotFoundException(message));
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertEquals(message, response.getBody());
+        assertNotNull(response.getBody());
     }
 
     @Test
@@ -33,6 +34,7 @@ class GlobalExceptionHandlerTest {
                 exceptionHandler.handleIllegalArgumentException(new IllegalArgumentException(message));
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertEquals(message, response.getBody());
+        assertNotNull(response.getBody());
     }
 
     @Test
@@ -41,5 +43,6 @@ class GlobalExceptionHandlerTest {
                 exceptionHandler.handleGenericException(new Exception("Test error"));
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertEquals("Произошла неожиданная ошибка. Пожалуйста, попробуйте позже.", response.getBody());
+        assertNotNull(response.getBody());
     }
 }

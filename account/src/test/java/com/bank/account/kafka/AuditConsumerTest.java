@@ -1,7 +1,6 @@
-package com.bank.account;
+package com.bank.account.kafka;
 
 import com.bank.account.dto.AuditDto;
-import com.bank.account.kafka.AuditConsumer;
 import com.bank.account.services.AuditService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
