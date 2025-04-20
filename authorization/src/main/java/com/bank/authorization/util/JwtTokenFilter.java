@@ -16,7 +16,7 @@ public class JwtTokenFilter {
     public static final String AUTHORIZATION_HEADER = "Authorization";
 
 
-    public String extractTokenFromHeaders(Headers headers) {
+    public static String extractTokenFromHeaders(Headers headers) {
         Header header = headers.lastHeader(AUTHORIZATION_HEADER);
         if (header != null) {
             String token = new String(header.value());
