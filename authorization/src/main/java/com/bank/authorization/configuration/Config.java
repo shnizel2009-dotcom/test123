@@ -16,23 +16,25 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Slf4j
 @Configuration
 public class Config {
+    private static final String DLT_SUFFIX = ".DLT";
+
     @Bean
     public DeadLetterPublishingRecoverer deadLetterPublishingRecoverer
             (KafkaTemplate<String, UserDto> kafkaTemplate) {
         return new DeadLetterPublishingRecoverer
                 (kafkaTemplate, (record, exception) -> {
-                    log.warn("Сообщение с ошибкой отправляется в DLT-топик: Топик: {}, Offset: {}, Ошибка: {}",
+                    log.info("Сообщение с ошибкой отправляется в DLT-топик: Топик: {}, Offset: {}, Ошибка: {}",
                             record.topic()
                             , record.offset()
                             , exception.getMessage());
                     return new org.apache.kafka.common.TopicPartition
-                            (record.topic() + ".DLT", record.partition());
+                            (record.topic() + DLT_SUFFIX, record.partition());
                 });
 
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, UserDto> kafkaListenerContainerFactory(
+    public ConcurrentKafkaListenerContainerFactory<String, UserDto> userKafkaListenerContainerFactory(
             ConsumerFactory<String, UserDto> consumerFactory,
             DefaultErrorHandler errorHandler) {
         ConcurrentKafkaListenerContainerFactory<String, UserDto> factory =
@@ -44,13 +46,7 @@ public class Config {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(12);
     }
-
-
-
-
-
-
 
 }

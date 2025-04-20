@@ -6,15 +6,18 @@ import com.bank.authorization.entity.User;
 import com.bank.authorization.repository.UserRepository;
 import com.bank.authorization.services.AuditService;
 import com.bank.authorization.util.AuthenticationService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Before;
 import org.springframework.stereotype.Component;
 
 import java.time.OffsetDateTime;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -26,6 +29,7 @@ public class AuditAspect {
     private final AuditService auditService;
     private final UserRepository userRepository;
     private final AuthenticationService authenticationService;
+    private final  ObjectMapper objectMapper;
 
 
     @AfterReturning("execution(* com.bank.authorization.services.UserServiceImpl.createUser(..))")
@@ -57,43 +61,61 @@ public class AuditAspect {
         }
     }
 
-    @AfterReturning("execution(* com.bank.authorization.services.UserServiceImpl.updateUser(..))")
-    public void logUpdateAudit(JoinPoint joinPoint) {
-        Object[] args = joinPoint.getArgs();
-        Long profileId = (Long) args[0];
-        UserDto userDto = (UserDto) args[1];
-        String entityType = joinPoint.getSignature().getDeclaringType().getSimpleName();
-        String operationType = joinPoint.getSignature().getName();
-        OffsetDateTime createdAt = OffsetDateTime.now();
-        OffsetDateTime modifiedAt = OffsetDateTime.now();
-        String newEntityJson = "";
-        String entityJson = "";
+    @Before("execution(* com.bank.authorization.services.UserServiceImpl.updateUser(..))")
+    public void saveOldUser(JoinPoint joinPoint) {
+        Long profileId = (Long) joinPoint.getArgs()[0];
+        Optional<User> oldUserProfileId = userRepository.findByProfileId(profileId);
+        if (oldUserProfileId.isPresent()) {
+            User oldUser = oldUserProfileId.get();
+            log.info("Старый пользователь: {}", oldUser);
+        } else {
+            log.warn("Пользователь с profileId {} не найден", profileId);
+        }
+    }
 
-        AuditDto auditDto = new AuditDto();
-        auditDto.setEntityType(entityType);
-        auditDto.setOperationType(operationType);
-        auditDto.setCreatedBy(authenticationService.getTokenFromSecurityContext());
-        auditDto.setModifiedBy(authenticationService.getTokenFromSecurityContext());
-        auditDto.setCreatedAt(createdAt);
-        auditDto.setModifiedAt(modifiedAt);
-        auditDto.setNewEntityJson(newEntityJson);
-        auditDto.setEntityJson(entityJson);
-        log.info(">>> Аудит: метод updateUser успешно выполнен для profileId: " + profileId);
+
+
+    @AfterReturning(
+            pointcut = "execution(* com.bank.authorization.services.UserServiceImpl.updateUser(..))",
+            returning = "result"
+    )
+    public void logUpdateAudit(JoinPoint joinPoint, Object result) {
         try {
-            User oldUser = userRepository.findByProfileId(profileId)
-                    .orElseThrow(() -> new IllegalArgumentException
-                            ("Пользователь с profileId " + profileId + " не найден"));
-            User newUser = userRepository.findByProfileId(profileId)
-                    .orElseThrow(() -> new IllegalArgumentException
-                            ("Пользователь с profileId " + profileId + " не найден"));
-            ObjectMapper objectMapper = new ObjectMapper();
-            entityJson = objectMapper.writeValueAsString(oldUser);
-            newEntityJson = objectMapper.writeValueAsString(newUser);
-            auditDto.setNewEntityJson(newEntityJson);
-            auditDto.setEntityJson(entityJson);
+            Long profileId = (Long) joinPoint.getArgs()[0];
+            UserDto updatedUserDto = (UserDto) result;
+            Optional<User> oldUserOpt = userRepository.findByProfileId(profileId);
+
+            String oldJson = oldUserOpt.map(user -> {
+                try {
+                    return objectMapper.writeValueAsString(user);
+                } catch (JsonProcessingException e) {
+                    log.error("Ошибка сериализации старого пользователя: {}", e.getMessage());
+                    return "";
+                }
+            }).orElse("");
+
+            String newJson = "";
+            try {
+                newJson = objectMapper.writeValueAsString(updatedUserDto);
+            } catch (JsonProcessingException e) {
+                log.error("Ошибка сериализации нового пользователя: {}", e.getMessage());
+            }
+
+            AuditDto auditDto = new AuditDto();
+            auditDto.setEntityType(joinPoint.getSignature().getDeclaringType().getSimpleName());
+            auditDto.setOperationType(joinPoint.getSignature().getName());
+            auditDto.setCreatedBy(authenticationService.getTokenFromSecurityContext());
+            auditDto.setModifiedBy(authenticationService.getTokenFromSecurityContext());
+            auditDto.setCreatedAt(OffsetDateTime.now());
+            auditDto.setModifiedAt(OffsetDateTime.now());
+            auditDto.setEntityJson(oldJson);
+            auditDto.setNewEntityJson(newJson);
+
             auditService.audit(auditDto);
+            log.info("Аудит успешен для profileId: {}", profileId);
+
         } catch (Exception e) {
-            log.error(">>> Ошибка в auditService.audit: " + e.getMessage());
+            log.error("Ошибка при логировании аудита: {}", e.getMessage());
         }
     }
 
