@@ -16,10 +16,11 @@ public class HistoryKafkaProducer {
     private String auditHistoryResponseTopic;
 
     public void sendHistoryResponse(String requestId, HistoryDto historyDto) {
-        log.info("Отправка ответа в топик '{}': requestId={}, данные={}", auditHistoryResponseTopic, requestId, historyDto);
+        log.info("Отправка ответа в топик '{}': requestId={}, данные={}",
+                auditHistoryResponseTopic, requestId, historyDto);
         try {
             kafkaTemplate.send(auditHistoryResponseTopic, requestId, historyDto);
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("Ошибка при отправке сообщения: requestId={}, данные={}", requestId, historyDto, e);
         }
     }

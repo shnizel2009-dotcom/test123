@@ -85,8 +85,9 @@
         <!-- JUnit 5 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-api</artifactId>
-            <version>${junit-jupiter.version}</version>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.0</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- Lombok -->
@@ -116,7 +117,7 @@
             <artifactId>liquibase-core</artifactId>
         </dependency>
 
-        <!-- PostgreSQL -->
+        <!-- PostgresSQL -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
@@ -152,9 +153,6 @@
             <artifactId>logback-classic</artifactId>
         </dependency>
     </dependencies>
-
-
-
     <profiles>
         <profile>
             <id>checkstyle</id>
