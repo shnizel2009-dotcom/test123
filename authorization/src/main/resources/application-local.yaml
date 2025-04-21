@@ -38,9 +38,9 @@ spring:
     name: authorization-app
 
   kafka:
+    bootstrap-servers: localhost:9092
     consumer:
       group-id: user-group
-      bootstrap-servers: localhost:9092
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       properties:

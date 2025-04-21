@@ -26,6 +26,8 @@ import java.util.Optional;
 
 public class AuditAspect {
 
+    private static final ThreadLocal<User> oldUserHolder = new ThreadLocal<>();
+
     private final AuditService auditService;
     private final UserRepository userRepository;
     private final AuthenticationService authenticationService;
@@ -64,15 +66,16 @@ public class AuditAspect {
     @Before("execution(* com.bank.authorization.services.UserServiceImpl.updateUser(..))")
     public void saveOldUser(JoinPoint joinPoint) {
         Long profileId = (Long) joinPoint.getArgs()[0];
-        Optional<User> oldUserProfileId = userRepository.findByProfileId(profileId);
-        if (oldUserProfileId.isPresent()) {
-            User oldUser = oldUserProfileId.get();
-            log.info("Старый пользователь: {}", oldUser);
-        } else {
-            log.warn("Пользователь с profileId {} не найден", profileId);
-        }
+        userRepository.findByProfileId(profileId).ifPresent(user -> {
+            try {
+                String json = objectMapper.writeValueAsString(user);
+                User deepCopy = objectMapper.readValue(json, User.class);
+                oldUserHolder.set(deepCopy);
+            } catch (JsonProcessingException e) {
+                log.error("Ошибка при копировании пользователя: {}", e.getMessage());
+            }
+        });
     }
-
 
 
     @AfterReturning(
@@ -83,16 +86,18 @@ public class AuditAspect {
         try {
             Long profileId = (Long) joinPoint.getArgs()[0];
             UserDto updatedUserDto = (UserDto) result;
-            Optional<User> oldUserOpt = userRepository.findByProfileId(profileId);
 
-            String oldJson = oldUserOpt.map(user -> {
+            User oldUser = oldUserHolder.get();
+            oldUserHolder.remove();
+
+            String oldJson = "";
+            if (oldUser != null) {
                 try {
-                    return objectMapper.writeValueAsString(user);
+                    oldJson = objectMapper.writeValueAsString(oldUser);
                 } catch (JsonProcessingException e) {
                     log.error("Ошибка сериализации старого пользователя: {}", e.getMessage());
-                    return "";
                 }
-            }).orElse("");
+            }
 
             String newJson = "";
             try {
@@ -118,7 +123,5 @@ public class AuditAspect {
             log.error("Ошибка при логировании аудита: {}", e.getMessage());
         }
     }
-
 }
-
 
