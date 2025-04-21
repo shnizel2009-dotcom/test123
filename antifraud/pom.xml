@@ -43,7 +43,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
 
-            <!--<plugin>
+            <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>0.8.12</version>
@@ -62,8 +62,7 @@
                         </goals>
                     </execution>
                 </executions>
-            </plugin>-->
-
+            </plugin>
         </plugins>
     </build>
 </project>
