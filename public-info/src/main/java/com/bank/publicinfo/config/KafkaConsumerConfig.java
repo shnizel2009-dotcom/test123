@@ -22,7 +22,7 @@ public class KafkaConsumerConfig {
     @Bean
     public ConsumerFactory<String, Object> consumerFactory() {
         JsonDeserializer<Object> deserializer = new JsonDeserializer<>();
-        deserializer.addTrustedPackages("com.bank.dto");
+        deserializer.addTrustedPackages("com.bank.publicinfo.dto");
         Map<String, Object> props = new HashMap<>();
         props.put(ConsumerConfig.
                 BOOTSTRAP_SERVERS_CONFIG, bootstrapAddress);
