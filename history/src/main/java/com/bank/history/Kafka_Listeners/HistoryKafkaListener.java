@@ -19,24 +19,30 @@ public class HistoryKafkaListener {
     private final HistoryKafkaProducer historyKafkaProducer;
     private final GlobalExceptionHandler globalExceptionHandler;
 
-    @KafkaListener(topics = "${spring.kafka.topics.audit-history}", groupId = "${spring.kafka.consumer.group-id}", errorHandler = "globalExceptionHandler")
+    @KafkaListener(topics = "${spring.kafka.topics.audit-history}",
+            groupId = "${spring.kafka.consumer.group-id}",
+            errorHandler = "globalExceptionHandler")
     public void consumeHistoryEvent(HistoryDto historyDto) {
         try {
-            History history = historyMapper.toEntity(historyDto);
+            final History history = historyMapper.toEntity(historyDto);
             historyService.save(history);
         } catch (Exception e) {
-            ListenerExecutionFailedException exception = new ListenerExecutionFailedException("Error processing history event", e);
+            final ListenerExecutionFailedException exception =
+                    new ListenerExecutionFailedException("Error processing history event", e);
             globalExceptionHandler.handleError(null, exception, null);
         }
     }
 
-    @KafkaListener(topics = "${spring.kafka.topics.audit-history-request}", groupId = "${spring.kafka.consumer.group-id}", errorHandler = "globalExceptionHandler")
+    @KafkaListener(topics = "${spring.kafka.topics.audit-history-request}",
+            groupId = "${spring.kafka.consumer.group-id}",
+            errorHandler = "globalExceptionHandler")
     public void consumeHistoryRequest(String id) {
         try {
-            HistoryDto historyDto = historyService.getHistoryById(id);
+            final HistoryDto historyDto = historyService.getHistoryById(id);
             historyKafkaProducer.sendHistoryResponse(id, historyDto);
         } catch (Exception e) {
-            ListenerExecutionFailedException exception = new ListenerExecutionFailedException("Error processing history request", e);
+            final ListenerExecutionFailedException exception =
+                    new ListenerExecutionFailedException("Error processing history request", e);
             globalExceptionHandler.handleError(null, exception, null);
         }
     }

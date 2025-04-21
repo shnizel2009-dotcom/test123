@@ -33,14 +33,14 @@ public class HistoryServiceImpl implements HistoryService {
     @Override
     public HistoryDto getHistoryById(String id) {
         try {
-            long parsedId;
+            final long parsedId;
             try {
                 parsedId = Long.parseLong(id);
             } catch (NumberFormatException e) {
                 throw new ValidationException("Некорректный формат id: " + id);
             }
 
-            Optional<History> historyOptional = historyRepository.findById(parsedId);
+            final Optional<History> historyOptional = historyRepository.findById(parsedId);
             return historyOptional
                     .map(historyMapper::toDto)
                     .orElseThrow(() -> new EntityNotFoundException("История не найдена для id: " + id));

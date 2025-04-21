@@ -26,12 +26,12 @@ public class GlobalExceptionHandler implements ConsumerAwareListenerErrorHandler
 
     @Override
     public Object handleError(Message<?> message, ListenerExecutionFailedException exception, Consumer<?, ?> consumer) {
-        Throwable rootCause = exception.getCause() != null ? exception.getCause() : exception;
+        final Throwable rootCause = exception.getCause() != null ? exception.getCause() : exception;
 
-        String errorType = determineErrorType(rootCause);
-        String requestId = UUID.randomUUID().toString();
+        final String errorType = determineErrorType(rootCause);
+        final String requestId = UUID.randomUUID().toString();
 
-        ErrorResponseDto errorResponse = new ErrorResponseDto(
+        final ErrorResponseDto errorResponse = new ErrorResponseDto(
                 errorType,
                 rootCause.getMessage(),
                 Instant.now().toString(),
@@ -44,9 +44,14 @@ public class GlobalExceptionHandler implements ConsumerAwareListenerErrorHandler
     }
 
     private String determineErrorType(Throwable ex) {
-        if (ex instanceof EntityNotFoundException) return "EntityNotFound";
-        if (ex instanceof ValidationException) return "ValidationError";
-        if (ex instanceof MessageProcessingException) return "ProcessingError";
-        return "GeneralError";
+        if (ex instanceof EntityNotFoundException) {
+            return "EntityNotFound";
+        } else if (ex instanceof ValidationException) {
+            return "ValidationError";
+        } else if (ex instanceof MessageProcessingException) {
+            return "ProcessingError";
+        } else {
+            return "GeneralError";
+        }
     }
 }
