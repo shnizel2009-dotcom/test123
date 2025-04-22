@@ -20,10 +20,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class LicenseServiceImplTest {
+
+    private static final Long LICENSE_ID = 1L;
+    private static final byte[] PHOTO_DATA = "photoData".getBytes();
 
     @Mock
     private LicenseRepository licenseRepository;
@@ -40,12 +45,12 @@ class LicenseServiceImplTest {
     @BeforeEach
     void setUp() {
         licenseDto = new LicenseDto();
-        licenseDto.setId(1L);
-        licenseDto.setPhoto("photoData".getBytes());
+        licenseDto.setId(LICENSE_ID);
+        licenseDto.setPhoto(PHOTO_DATA);
 
         license = new License();
-        license.setId(1L);
-        license.setPhoto("photoData".getBytes());
+        license.setId(LICENSE_ID);
+        license.setPhoto(PHOTO_DATA);
     }
 
     @Test
@@ -65,6 +70,7 @@ class LicenseServiceImplTest {
     void addLicense_validationFails() {
         licenseDto.setPhoto(null);
         assertThrows(IllegalArgumentException.class, () -> licenseService.addLicense(licenseDto));
+        verifyNoInteractions(licenseRepository);
     }
 
     @Test
@@ -99,10 +105,10 @@ class LicenseServiceImplTest {
 
     @Test
     void getLicenseById_success() {
-        when(licenseRepository.findById(1L)).thenReturn(Optional.of(license));
+        when(licenseRepository.findById(LICENSE_ID)).thenReturn(Optional.of(license));
         when(licenseMapper.toDto(license)).thenReturn(licenseDto);
 
-        LicenseDto result = licenseService.getLicenseById(1L);
+        LicenseDto result = licenseService.getLicenseById(LICENSE_ID);
 
         assertNotNull(result);
         assertEquals(licenseDto.getId(), result.getId());
@@ -110,13 +116,15 @@ class LicenseServiceImplTest {
 
     @Test
     void getLicenseById_notFound() {
-        when(licenseRepository.findById(1L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> licenseService.getLicenseById(1L));
+        when(licenseRepository.findById(LICENSE_ID)).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> licenseService.getLicenseById(LICENSE_ID));
+        verify(licenseRepository).findById(LICENSE_ID);
+        verifyNoMoreInteractions(licenseRepository);
     }
 
     @Test
     void updateLicense_success() {
-        when(licenseRepository.findById(1L)).thenReturn(Optional.of(license));
+        when(licenseRepository.findById(LICENSE_ID)).thenReturn(Optional.of(license));
         when(licenseMapper.toEntity(licenseDto)).thenReturn(license);
         when(licenseRepository.save(license)).thenReturn(license);
         when(licenseMapper.toDto(license)).thenReturn(licenseDto);
@@ -136,7 +144,7 @@ class LicenseServiceImplTest {
 
     @Test
     void updateLicense_notFound() {
-        when(licenseRepository.findById(1L)).thenReturn(Optional.empty());
+        when(licenseRepository.findById(LICENSE_ID)).thenReturn(Optional.empty());
         assertThrows(IllegalArgumentException.class, () -> licenseService.updateLicense(licenseDto));
     }
 
@@ -148,17 +156,16 @@ class LicenseServiceImplTest {
 
     @Test
     void deleteLicense_success() {
-        when(licenseRepository.existsById(1L)).thenReturn(true);
+        when(licenseRepository.existsById(LICENSE_ID)).thenReturn(true);
 
-        licenseService.deleteLicense(1L);
+        licenseService.deleteLicense(LICENSE_ID);
 
-        verify(licenseRepository).deleteById(1L);
+        verify(licenseRepository).deleteById(LICENSE_ID);
     }
 
     @Test
     void deleteLicense_notFound() {
-        when(licenseRepository.existsById(1L)).thenReturn(false);
-        assertThrows(IllegalArgumentException.class, () -> licenseService.deleteLicense(1L));
+        when(licenseRepository.existsById(LICENSE_ID)).thenReturn(false);
+        assertThrows(IllegalArgumentException.class, () -> licenseService.deleteLicense(LICENSE_ID));
     }
 }
-

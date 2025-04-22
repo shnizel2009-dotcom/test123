@@ -12,10 +12,15 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static com.bank.publicinfo.kafka.listeners.CertificateKafkaListener.CREATE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.CertificateKafkaListener.DELETE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.CertificateKafkaListener.GET_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.CertificateKafkaListener.UPDATE_RESPONSE_TOPIC;
 import static com.bank.publicinfo.util.IdParserUtil.parseId;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -38,10 +43,10 @@ class CertificateKafkaListenerTest {
         certificateDto.setId(1L);
         certificateDto.setPhoto("photoData".getBytes());
 
-        ReflectionTestUtils.setField(listener, "createResponseTopic", "certificate.create.response");
-        ReflectionTestUtils.setField(listener, "updateResponseTopic", "certificate.update.response");
-        ReflectionTestUtils.setField(listener, "deleteResponseTopic", "certificate.delete.response");
-        ReflectionTestUtils.setField(listener, "getResponseTopic", "certificate.get.response");
+        ReflectionTestUtils.setField(listener, "createResponseTopic", CREATE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "updateResponseTopic", UPDATE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "deleteResponseTopic", DELETE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "getResponseTopic", GET_RESPONSE_TOPIC);
     }
 
     @Test
@@ -51,12 +56,13 @@ class CertificateKafkaListenerTest {
         listener.listenCreate(certificateDto);
 
         verify(certificateService).addCertificate(certificateDto);
-        verify(kafkaProducer).sendMessage("certificate.create.response", certificateDto);
+        verify(kafkaProducer).sendMessage(CREATE_RESPONSE_TOPIC, certificateDto);
     }
 
     @Test
     void listenCreate_nullDto_throwsException() {
         assertThrows(IllegalArgumentException.class, () -> listener.listenCreate(null));
+        verifyNoInteractions(certificateService, kafkaProducer);
     }
 
     @Test
@@ -66,12 +72,13 @@ class CertificateKafkaListenerTest {
         listener.listenUpdate(certificateDto);
 
         verify(certificateService).updateCertificate(certificateDto);
-        verify(kafkaProducer).sendMessage("certificate.update.response", certificateDto);
+        verify(kafkaProducer).sendMessage(UPDATE_RESPONSE_TOPIC, certificateDto);
     }
 
     @Test
     void listenUpdate_nullDto_throwsException() {
         assertThrows(IllegalArgumentException.class, () -> listener.listenUpdate(null));
+        verifyNoInteractions(certificateService, kafkaProducer);
     }
 
     @Test
@@ -83,7 +90,7 @@ class CertificateKafkaListenerTest {
             listener.listenDelete(message);
 
             verify(certificateService).deleteCertificate(42L);
-            verify(kafkaProducer).sendMessage("certificate.delete.response", "Deleted certificate with id: 42");
+            verify(kafkaProducer).sendMessage(DELETE_RESPONSE_TOPIC, "Deleted certificate with id: 42");
         }
     }
 
@@ -97,7 +104,7 @@ class CertificateKafkaListenerTest {
             listener.listenGet(message);
 
             verify(certificateService).getCertificateById(123L);
-            verify(kafkaProducer).sendMessage("certificate.get.response", certificateDto);
+            verify(kafkaProducer).sendMessage(GET_RESPONSE_TOPIC, certificateDto);
         }
     }
 }

@@ -16,6 +16,11 @@ import static com.bank.publicinfo.util.IdParserUtil.parseId;
 @Slf4j
 public class CertificateKafkaListener {
 
+    public static final String CREATE_RESPONSE_TOPIC = "certificate.create.response";
+    public static final String UPDATE_RESPONSE_TOPIC = "certificate.update.response";
+    public static final String DELETE_RESPONSE_TOPIC = "certificate.delete.response";
+    public static final String GET_RESPONSE_TOPIC = "certificate.get.response";
+
     private final CertificateService certificateService;
     private final CertificateKafkaProducer kafkaProducer;
 
@@ -88,4 +93,3 @@ public class CertificateKafkaListener {
     }
 
 }
-

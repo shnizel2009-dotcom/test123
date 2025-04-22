@@ -12,10 +12,15 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static com.bank.publicinfo.kafka.listeners.BankKafkaListener.CREATE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.BankKafkaListener.DELETE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.BankKafkaListener.GET_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.BankKafkaListener.UPDATE_RESPONSE_TOPIC;
 import static com.bank.publicinfo.util.IdParserUtil.parseId;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,10 +45,10 @@ class BankKafkaListenerTest {
         bankDetailsDto.setJointStockCompany("Test JSC");
         bankDetailsDto.setName("Test Bank");
 
-        ReflectionTestUtils.setField(listener, "createResponseTopic", "bank.create.response");
-        ReflectionTestUtils.setField(listener, "updateResponseTopic", "bank.update.response");
-        ReflectionTestUtils.setField(listener, "deleteResponseTopic", "bank.delete.response");
-        ReflectionTestUtils.setField(listener, "getResponseTopic", "bank.get.response");
+        ReflectionTestUtils.setField(listener, "createResponseTopic", CREATE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "updateResponseTopic", UPDATE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "deleteResponseTopic", DELETE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "getResponseTopic", GET_RESPONSE_TOPIC);
     }
 
     @Test
@@ -53,12 +58,13 @@ class BankKafkaListenerTest {
         listener.listenCreate(bankDetailsDto);
 
         verify(bankDetailsService).addBankDetails(bankDetailsDto);
-        verify(kafkaProducer).sendMessage("bank.create.response", bankDetailsDto);
+        verify(kafkaProducer).sendMessage(CREATE_RESPONSE_TOPIC, bankDetailsDto);
     }
 
     @Test
     void listenCreate_nullDto_throwsException() {
         assertThrows(IllegalArgumentException.class, () -> listener.listenCreate(null));
+        verifyNoInteractions(bankDetailsService, kafkaProducer);
     }
 
     @Test
@@ -68,12 +74,13 @@ class BankKafkaListenerTest {
         listener.listenUpdate(bankDetailsDto);
 
         verify(bankDetailsService).updateBankDetails(bankDetailsDto);
-        verify(kafkaProducer).sendMessage("bank.update.response", bankDetailsDto);
+        verify(kafkaProducer).sendMessage(UPDATE_RESPONSE_TOPIC, bankDetailsDto);
     }
 
     @Test
     void listenUpdate_nullDto_throwsException() {
         assertThrows(IllegalArgumentException.class, () -> listener.listenUpdate(null));
+        verifyNoInteractions(bankDetailsService, kafkaProducer);
     }
 
     @Test
@@ -85,7 +92,7 @@ class BankKafkaListenerTest {
             listener.listenDelete(message);
 
             verify(bankDetailsService).deleteBankDetails(42L);
-            verify(kafkaProducer).sendMessage("bank.delete.response", "Deleted bank with id: 42");
+            verify(kafkaProducer).sendMessage(DELETE_RESPONSE_TOPIC, "Deleted bank with id: 42");
         }
     }
 
@@ -99,7 +106,7 @@ class BankKafkaListenerTest {
             listener.listenGet(message);
 
             verify(bankDetailsService).getBankDetailsById(123L);
-            verify(kafkaProducer).sendMessage("bank.get.response", bankDetailsDto);
+            verify(kafkaProducer).sendMessage(GET_RESPONSE_TOPIC, bankDetailsDto);
         }
     }
 }

@@ -16,6 +16,11 @@ import static com.bank.publicinfo.util.IdParserUtil.parseId;
 @Slf4j
 public class BranchKafkaListener {
 
+    public static final String CREATE_RESPONSE_TOPIC = "branch.create.response";
+    public static final String UPDATE_RESPONSE_TOPIC = "branch.update.response";
+    public static final String DELETE_RESPONSE_TOPIC = "branch.delete.response";
+    public static final String GET_RESPONSE_TOPIC = "branch.get.response";
+
     private final BranchService branchService;
     private final BranchKafkaProducer kafkaProducer;
 
@@ -84,5 +89,3 @@ public class BranchKafkaListener {
     }
 
 }
-
-

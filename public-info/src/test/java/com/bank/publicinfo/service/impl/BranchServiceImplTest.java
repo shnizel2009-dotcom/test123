@@ -20,10 +20,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class BranchServiceImplTest {
+
+    private static final Long BRANCH_ID = 1L;
 
     @Mock
     private BranchRepository branchRepository;
@@ -40,12 +44,12 @@ class BranchServiceImplTest {
     @BeforeEach
     void setUp() {
         branchDto = new BranchDto();
-        branchDto.setId(1L);
+        branchDto.setId(BRANCH_ID);
         branchDto.setAddress("Test Address");
         branchDto.setCity("Test City");
 
         branch = new Branch();
-        branch.setId(1L);
+        branch.setId(BRANCH_ID);
         branch.setAddress("Test Address");
         branch.setCity("Test City");
     }
@@ -67,6 +71,7 @@ class BranchServiceImplTest {
     void addBranch_validationFails() {
         branchDto.setAddress(null);
         assertThrows(IllegalArgumentException.class, () -> branchService.addBranch(branchDto));
+        verifyNoInteractions(branchRepository);
     }
 
     @Test
@@ -101,10 +106,10 @@ class BranchServiceImplTest {
 
     @Test
     void getBranchById_success() {
-        when(branchRepository.findById(1L)).thenReturn(Optional.of(branch));
+        when(branchRepository.findById(BRANCH_ID)).thenReturn(Optional.of(branch));
         when(branchMapper.toDto(branch)).thenReturn(branchDto);
 
-        BranchDto result = branchService.getBranchById(1L);
+        BranchDto result = branchService.getBranchById(BRANCH_ID);
 
         assertNotNull(result);
         assertEquals(branchDto.getId(), result.getId());
@@ -112,13 +117,15 @@ class BranchServiceImplTest {
 
     @Test
     void getBranchById_notFound() {
-        when(branchRepository.findById(1L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> branchService.getBranchById(1L));
+        when(branchRepository.findById(BRANCH_ID)).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> branchService.getBranchById(BRANCH_ID));
+        verify(branchRepository).findById(BRANCH_ID);
+        verifyNoMoreInteractions(branchRepository);
     }
 
     @Test
     void updateBranch_success() {
-        when(branchRepository.findById(1L)).thenReturn(Optional.of(branch));
+        when(branchRepository.findById(BRANCH_ID)).thenReturn(Optional.of(branch));
         when(branchMapper.toEntity(branchDto)).thenReturn(branch);
         when(branchRepository.save(branch)).thenReturn(branch);
         when(branchMapper.toDto(branch)).thenReturn(branchDto);
@@ -138,7 +145,7 @@ class BranchServiceImplTest {
 
     @Test
     void updateBranch_notFound() {
-        when(branchRepository.findById(1L)).thenReturn(Optional.empty());
+        when(branchRepository.findById(BRANCH_ID)).thenReturn(Optional.empty());
         assertThrows(IllegalArgumentException.class, () -> branchService.updateBranch(branchDto));
     }
 
@@ -150,16 +157,16 @@ class BranchServiceImplTest {
 
     @Test
     void deleteBranch_success() {
-        when(branchRepository.existsById(1L)).thenReturn(true);
+        when(branchRepository.existsById(BRANCH_ID)).thenReturn(true);
 
-        branchService.deleteBranch(1L);
+        branchService.deleteBranch(BRANCH_ID);
 
-        verify(branchRepository).deleteById(1L);
+        verify(branchRepository).deleteById(BRANCH_ID);
     }
 
     @Test
     void deleteBranch_notFound() {
-        when(branchRepository.existsById(1L)).thenReturn(false);
-        assertThrows(IllegalArgumentException.class, () -> branchService.deleteBranch(1L));
+        when(branchRepository.existsById(BRANCH_ID)).thenReturn(false);
+        assertThrows(IllegalArgumentException.class, () -> branchService.deleteBranch(BRANCH_ID));
     }
 }

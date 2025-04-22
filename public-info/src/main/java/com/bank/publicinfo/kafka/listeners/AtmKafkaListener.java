@@ -15,6 +15,11 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class AtmKafkaListener {
 
+    public static final String CREATE_RESPONSE_TOPIC = "atm.create.response";
+    public static final String UPDATE_RESPONSE_TOPIC = "atm.update.response";
+    public static final String DELETE_RESPONSE_TOPIC = "atm.delete.response";
+    public static final String GET_RESPONSE_TOPIC = "atm.get.response";
+
     private final AtmService atmService;
     private final AtmKafkaProducer kafkaProducer;
 
@@ -82,5 +87,3 @@ public class AtmKafkaListener {
         kafkaProducer.sendMessage(getResponseTopic, atmDto);
     }
 }
-
-

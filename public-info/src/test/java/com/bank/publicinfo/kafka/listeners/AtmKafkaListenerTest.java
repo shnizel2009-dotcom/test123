@@ -16,7 +16,12 @@ import org.springframework.test.util.ReflectionTestUtils;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static com.bank.publicinfo.kafka.listeners.AtmKafkaListener.CREATE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.AtmKafkaListener.UPDATE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.AtmKafkaListener.DELETE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.AtmKafkaListener.GET_RESPONSE_TOPIC;
 
 @ExtendWith(MockitoExtension.class)
 class AtmKafkaListenerTest {
@@ -38,10 +43,10 @@ class AtmKafkaListenerTest {
         atmDto.setId(1L);
         atmDto.setAddress("Test Address");
 
-        ReflectionTestUtils.setField(listener, "createResponseTopic", "atm.create.response");
-        ReflectionTestUtils.setField(listener, "updateResponseTopic", "atm.update.response");
-        ReflectionTestUtils.setField(listener, "deleteResponseTopic", "atm.delete.response");
-        ReflectionTestUtils.setField(listener, "getResponseTopic", "atm.get.response");
+        ReflectionTestUtils.setField(listener, "createResponseTopic", CREATE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "updateResponseTopic", UPDATE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "deleteResponseTopic", DELETE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "getResponseTopic", GET_RESPONSE_TOPIC);
     }
 
     @Test
@@ -51,12 +56,13 @@ class AtmKafkaListenerTest {
         listener.listenCreate(atmDto);
 
         verify(atmService).addAtm(atmDto);
-        verify(kafkaProducer).sendMessage("atm.create.response", atmDto);
+        verify(kafkaProducer).sendMessage(CREATE_RESPONSE_TOPIC, atmDto);
     }
 
     @Test
     void listenCreate_nullDto_throwsException() {
         assertThrows(IllegalArgumentException.class, () -> listener.listenCreate(null));
+        verifyNoInteractions(atmService, kafkaProducer);
     }
 
     @Test
@@ -66,12 +72,13 @@ class AtmKafkaListenerTest {
         listener.listenUpdate(atmDto);
 
         verify(atmService).updateAtm(atmDto);
-        verify(kafkaProducer).sendMessage("atm.update.response", atmDto);
+        verify(kafkaProducer).sendMessage(UPDATE_RESPONSE_TOPIC, atmDto);
     }
 
     @Test
     void listenUpdate_nullDto_throwsException() {
         assertThrows(IllegalArgumentException.class, () -> listener.listenUpdate(null));
+        verifyNoInteractions(atmService, kafkaProducer);
     }
 
     @Test
@@ -83,7 +90,7 @@ class AtmKafkaListenerTest {
             listener.listenDelete(message);
 
             verify(atmService).deleteAtm(42L);
-            verify(kafkaProducer).sendMessage("atm.delete.response", "Deleted ATM with id: 42");
+            verify(kafkaProducer).sendMessage(DELETE_RESPONSE_TOPIC, "Deleted ATM with id: 42");
         }
     }
 
@@ -97,7 +104,7 @@ class AtmKafkaListenerTest {
             listener.listenGet(message);
 
             verify(atmService).getAtmById(123L);
-            verify(kafkaProducer).sendMessage("atm.get.response", atmDto);
+            verify(kafkaProducer).sendMessage(GET_RESPONSE_TOPIC, atmDto);
         }
     }
 }

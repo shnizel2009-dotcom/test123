@@ -20,10 +20,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class AtmServiceImplTest {
+
+    private static final Long ATM_ID = 1L;
 
     @Mock
     private AtmRepository atmRepository;
@@ -40,11 +43,11 @@ public class AtmServiceImplTest {
     @BeforeEach
     void setUp() {
         atmDto = new AtmDto();
-        atmDto.setId(1L);
+        atmDto.setId(ATM_ID);
         atmDto.setAddress("Test Address");
 
         atm = new Atm();
-        atm.setId(1L);
+        atm.setId(ATM_ID);
         atm.setAddress("Test Address");
     }
 
@@ -67,6 +70,7 @@ public class AtmServiceImplTest {
         atmDto.setAddress(null);
 
         assertThrows(IllegalArgumentException.class, () -> atmService.addAtm(atmDto));
+        verifyNoInteractions(atmRepository);
     }
 
     @Test
@@ -83,26 +87,26 @@ public class AtmServiceImplTest {
 
     @Test
     void testGetAtmById() {
-        when(atmRepository.findById(1L)).thenReturn(Optional.of(atm));
+        when(atmRepository.findById(ATM_ID)).thenReturn(Optional.of(atm));
         when(atmMapper.toDto(atm)).thenReturn(atmDto);
 
-        AtmDto result = atmService.getAtmById(1L);
+        AtmDto result = atmService.getAtmById(ATM_ID);
 
         assertNotNull(result);
         assertEquals(atmDto.getId(), result.getId());
-        verify(atmRepository, times(1)).findById(1L);
+        verify(atmRepository, times(1)).findById(ATM_ID);
     }
 
     @Test
     void testGetAtmById_NotFound() {
-        when(atmRepository.findById(1L)).thenReturn(Optional.empty());
+        when(atmRepository.findById(ATM_ID)).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> atmService.getAtmById(1L));
+        assertThrows(IllegalArgumentException.class, () -> atmService.getAtmById(ATM_ID));
     }
 
     @Test
     void testUpdateAtm() {
-        when(atmRepository.findById(1L)).thenReturn(Optional.of(atm));
+        when(atmRepository.findById(ATM_ID)).thenReturn(Optional.of(atm));
         when(atmMapper.toEntity(atmDto)).thenReturn(atm);
         when(atmRepository.save(atm)).thenReturn(atm);
         when(atmMapper.toDto(atm)).thenReturn(atmDto);
@@ -112,31 +116,31 @@ public class AtmServiceImplTest {
         assertNotNull(result);
         assertEquals(atmDto.getId(), result.getId());
         assertEquals(atmDto.getAddress(), result.getAddress());
-        verify(atmRepository, times(1)).findById(1L);
+        verify(atmRepository, times(1)).findById(ATM_ID);
         verify(atmRepository, times(1)).save(atm);
     }
 
     @Test
     void testUpdateAtm_AtmNotFound() {
-        when(atmRepository.findById(1L)).thenReturn(Optional.empty());
+        when(atmRepository.findById(ATM_ID)).thenReturn(Optional.empty());
 
         assertThrows(IllegalArgumentException.class, () -> atmService.updateAtm(atmDto));
     }
 
     @Test
     void testDeleteAtm() {
-        when(atmRepository.existsById(1L)).thenReturn(true);
+        when(atmRepository.existsById(ATM_ID)).thenReturn(true);
 
-        atmService.deleteAtm(1L);
+        atmService.deleteAtm(ATM_ID);
 
-        verify(atmRepository, times(1)).deleteById(1L);
+        verify(atmRepository, times(1)).deleteById(ATM_ID);
     }
 
     @Test
     void testDeleteAtm_NotFound() {
-        when(atmRepository.existsById(1L)).thenReturn(false);
+        when(atmRepository.existsById(ATM_ID)).thenReturn(false);
 
-        assertThrows(IllegalArgumentException.class, () -> atmService.deleteAtm(1L));
+        assertThrows(IllegalArgumentException.class, () -> atmService.deleteAtm(ATM_ID));
     }
 
     @Test

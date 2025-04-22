@@ -20,10 +20,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CertificateServiceImplTest {
+
+    private static final Long CERTIFICATE_ID = 1L;
+    private static final byte[] PHOTO_DATA = "photoData".getBytes();
 
     @Mock
     private CertificateRepository certificateRepository;
@@ -40,12 +45,12 @@ class CertificateServiceImplTest {
     @BeforeEach
     void setUp() {
         certificateDto = new CertificateDto();
-        certificateDto.setId(1L);
-        certificateDto.setPhoto("photoData".getBytes());
+        certificateDto.setId(CERTIFICATE_ID);
+        certificateDto.setPhoto(PHOTO_DATA);
 
         certificate = new Certificate();
-        certificate.setId(1L);
-        certificate.setPhoto("photoData".getBytes());
+        certificate.setId(CERTIFICATE_ID);
+        certificate.setPhoto(PHOTO_DATA);
     }
 
     @Test
@@ -65,6 +70,7 @@ class CertificateServiceImplTest {
     void addCertificate_validationFails() {
         certificateDto.setPhoto(null);
         assertThrows(IllegalArgumentException.class, () -> certificateService.addCertificate(certificateDto));
+        verifyNoInteractions(certificateRepository);
     }
 
     @Test
@@ -99,10 +105,10 @@ class CertificateServiceImplTest {
 
     @Test
     void getCertificateById_success() {
-        when(certificateRepository.findById(1L)).thenReturn(Optional.of(certificate));
+        when(certificateRepository.findById(CERTIFICATE_ID)).thenReturn(Optional.of(certificate));
         when(certificateMapper.toDto(certificate)).thenReturn(certificateDto);
 
-        CertificateDto result = certificateService.getCertificateById(1L);
+        CertificateDto result = certificateService.getCertificateById(CERTIFICATE_ID);
 
         assertNotNull(result);
         assertEquals(certificateDto.getId(), result.getId());
@@ -110,13 +116,15 @@ class CertificateServiceImplTest {
 
     @Test
     void getCertificateById_notFound() {
-        when(certificateRepository.findById(1L)).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, () -> certificateService.getCertificateById(1L));
+        when(certificateRepository.findById(CERTIFICATE_ID)).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () -> certificateService.getCertificateById(CERTIFICATE_ID));
+        verify(certificateRepository).findById( CERTIFICATE_ID);
+        verifyNoMoreInteractions(certificateRepository);
     }
 
     @Test
     void updateCertificate_success() {
-        when(certificateRepository.findById(1L)).thenReturn(Optional.of(certificate));
+        when(certificateRepository.findById(CERTIFICATE_ID)).thenReturn(Optional.of(certificate));
         when(certificateMapper.toEntity(certificateDto)).thenReturn(certificate);
         when(certificateRepository.save(certificate)).thenReturn(certificate);
         when(certificateMapper.toDto(certificate)).thenReturn(certificateDto);
@@ -136,7 +144,7 @@ class CertificateServiceImplTest {
 
     @Test
     void updateCertificate_notFound() {
-        when(certificateRepository.findById(1L)).thenReturn(Optional.empty());
+        when(certificateRepository.findById(CERTIFICATE_ID)).thenReturn(Optional.empty());
         assertThrows(IllegalArgumentException.class, () -> certificateService.updateCertificate(certificateDto));
     }
 
@@ -148,17 +156,16 @@ class CertificateServiceImplTest {
 
     @Test
     void deleteCertificate_success() {
-        when(certificateRepository.existsById(1L)).thenReturn(true);
+        when(certificateRepository.existsById(CERTIFICATE_ID)).thenReturn(true);
 
-        certificateService.deleteCertificate(1L);
+        certificateService.deleteCertificate(CERTIFICATE_ID);
 
-        verify(certificateRepository).deleteById(1L);
+        verify(certificateRepository).deleteById(CERTIFICATE_ID);
     }
 
     @Test
     void deleteCertificate_notFound() {
-        when(certificateRepository.existsById(1L)).thenReturn(false);
-        assertThrows(IllegalArgumentException.class, () -> certificateService.deleteCertificate(1L));
+        when(certificateRepository.existsById(CERTIFICATE_ID)).thenReturn(false);
+        assertThrows(IllegalArgumentException.class, () -> certificateService.deleteCertificate(CERTIFICATE_ID));
     }
 }
-

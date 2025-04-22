@@ -12,10 +12,15 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static com.bank.publicinfo.kafka.listeners.LicenseKafkaListener.CREATE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.LicenseKafkaListener.DELETE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.LicenseKafkaListener.GET_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.LicenseKafkaListener.UPDATE_RESPONSE_TOPIC;
 import static com.bank.publicinfo.util.IdParserUtil.parseId;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -38,10 +43,10 @@ class LicenseKafkaListenerTest {
         licenseDto.setId(1L);
         licenseDto.setPhoto("photoData".getBytes());
 
-        ReflectionTestUtils.setField(listener, "createResponseTopic", "license.create.response");
-        ReflectionTestUtils.setField(listener, "updateResponseTopic", "license.update.response");
-        ReflectionTestUtils.setField(listener, "deleteResponseTopic", "license.delete.response");
-        ReflectionTestUtils.setField(listener, "getResponseTopic", "license.get.response");
+        ReflectionTestUtils.setField(listener, "createResponseTopic", CREATE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "updateResponseTopic", UPDATE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "deleteResponseTopic", DELETE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "getResponseTopic", GET_RESPONSE_TOPIC);
     }
 
     @Test
@@ -51,12 +56,13 @@ class LicenseKafkaListenerTest {
         listener.listenCreate(licenseDto);
 
         verify(licenseService).addLicense(licenseDto);
-        verify(kafkaProducer).sendMessage("license.create.response", licenseDto);
+        verify(kafkaProducer).sendMessage(CREATE_RESPONSE_TOPIC, licenseDto);
     }
 
     @Test
     void listenCreate_nullDto_throwsException() {
         assertThrows(IllegalArgumentException.class, () -> listener.listenCreate(null));
+        verifyNoInteractions(licenseService, kafkaProducer);
     }
 
     @Test
@@ -66,12 +72,13 @@ class LicenseKafkaListenerTest {
         listener.listenUpdate(licenseDto);
 
         verify(licenseService).updateLicense(licenseDto);
-        verify(kafkaProducer).sendMessage("license.update.response", licenseDto);
+        verify(kafkaProducer).sendMessage(UPDATE_RESPONSE_TOPIC, licenseDto);
     }
 
     @Test
     void listenUpdate_nullDto_throwsException() {
         assertThrows(IllegalArgumentException.class, () -> listener.listenUpdate(null));
+        verifyNoInteractions(licenseService, kafkaProducer);
     }
 
     @Test
@@ -83,7 +90,7 @@ class LicenseKafkaListenerTest {
             listener.listenDelete(message);
 
             verify(licenseService).deleteLicense(42L);
-            verify(kafkaProducer).sendMessage("license.delete.response", "Deleted license with id: 42");
+            verify(kafkaProducer).sendMessage(DELETE_RESPONSE_TOPIC, "Deleted license with id: 42");
         }
     }
 
@@ -97,7 +104,7 @@ class LicenseKafkaListenerTest {
             listener.listenGet(message);
 
             verify(licenseService).getLicenseById(123L);
-            verify(kafkaProducer).sendMessage("license.get.response", licenseDto);
+            verify(kafkaProducer).sendMessage(GET_RESPONSE_TOPIC, licenseDto);
         }
     }
 }

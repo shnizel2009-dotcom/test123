@@ -12,10 +12,15 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static com.bank.publicinfo.kafka.listeners.BranchKafkaListener.CREATE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.BranchKafkaListener.DELETE_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.BranchKafkaListener.GET_RESPONSE_TOPIC;
+import static com.bank.publicinfo.kafka.listeners.BranchKafkaListener.UPDATE_RESPONSE_TOPIC;
 import static com.bank.publicinfo.util.IdParserUtil.parseId;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -39,10 +44,10 @@ class BranchKafkaListenerTest {
         branchDto.setAddress("Test Address");
         branchDto.setCity("Test City");
 
-        ReflectionTestUtils.setField(listener, "createResponseTopic", "branch.create.response");
-        ReflectionTestUtils.setField(listener, "updateResponseTopic", "branch.update.response");
-        ReflectionTestUtils.setField(listener, "deleteResponseTopic", "branch.delete.response");
-        ReflectionTestUtils.setField(listener, "getResponseTopic", "branch.get.response");
+        ReflectionTestUtils.setField(listener, "createResponseTopic", CREATE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "updateResponseTopic", UPDATE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "deleteResponseTopic", DELETE_RESPONSE_TOPIC);
+        ReflectionTestUtils.setField(listener, "getResponseTopic", GET_RESPONSE_TOPIC);
     }
 
     @Test
@@ -52,12 +57,13 @@ class BranchKafkaListenerTest {
         listener.listenCreate(branchDto);
 
         verify(branchService).addBranch(branchDto);
-        verify(kafkaProducer).sendMessage("branch.create.response", branchDto);
+        verify(kafkaProducer).sendMessage(CREATE_RESPONSE_TOPIC, branchDto);
     }
 
     @Test
     void listenCreate_nullDto_throwsException() {
         assertThrows(IllegalArgumentException.class, () -> listener.listenCreate(null));
+        verifyNoInteractions(branchService, kafkaProducer);
     }
 
     @Test
@@ -67,12 +73,13 @@ class BranchKafkaListenerTest {
         listener.listenUpdate(branchDto);
 
         verify(branchService).updateBranch(branchDto);
-        verify(kafkaProducer).sendMessage("branch.update.response", branchDto);
+        verify(kafkaProducer).sendMessage(UPDATE_RESPONSE_TOPIC, branchDto);
     }
 
     @Test
     void listenUpdate_nullDto_throwsException() {
         assertThrows(IllegalArgumentException.class, () -> listener.listenUpdate(null));
+        verifyNoInteractions(branchService, kafkaProducer);
     }
 
     @Test
@@ -84,7 +91,7 @@ class BranchKafkaListenerTest {
             listener.listenDelete(message);
 
             verify(branchService).deleteBranch(42L);
-            verify(kafkaProducer).sendMessage("branch.delete.response", "Deleted branch with id: 42");
+            verify(kafkaProducer).sendMessage(DELETE_RESPONSE_TOPIC, "Deleted branch with id: 42");
         }
     }
 
@@ -98,7 +105,7 @@ class BranchKafkaListenerTest {
             listener.listenGet(message);
 
             verify(branchService).getBranchById(123L);
-            verify(kafkaProducer).sendMessage("branch.get.response", branchDto);
+            verify(kafkaProducer).sendMessage(GET_RESPONSE_TOPIC, branchDto);
         }
     }
 }
