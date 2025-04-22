@@ -18,11 +18,11 @@ import lombok.Setter;
 @NotNull
 public class  UserDto {
 
-    @NotNull(message = "Поле roles не может пустым")
+    @NotNull(message = "Поле roles не может быть пустым")
     Role roles;
-    @NotNull(message = "Поле profile_id не может пустым")
+    @NotNull(message = "Поле profile_id не может быть пустым")
     @Size(max = 500, message = "profileId  должен быть < 500")
     Long profileId;
-    @NotNull(message = "Поле password не может пустым")
+    @NotNull(message = "Поле password не может быть пустым")
     String password;
 }

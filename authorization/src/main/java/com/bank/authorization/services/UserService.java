@@ -10,6 +10,6 @@ public interface UserService {
 
     UserDto deleteUser(Long id);
 
-    UserDto updateUser(Long profileId, UserDto userDto);
+    UserDto updateUser( UserDto userDto,Long profileId);
 }
 

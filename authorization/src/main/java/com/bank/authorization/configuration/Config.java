@@ -9,7 +9,6 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
-import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -31,17 +30,6 @@ public class Config {
                             (record.topic() + DLT_SUFFIX, record.partition());
                 });
 
-    }
-
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, UserDto> userKafkaListenerContainerFactory(
-            ConsumerFactory<String, UserDto> consumerFactory,
-            DefaultErrorHandler errorHandler) {
-        ConcurrentKafkaListenerContainerFactory<String, UserDto> factory =
-                new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(consumerFactory);
-        factory.setCommonErrorHandler(errorHandler);
-        return factory;
     }
 
     @Bean

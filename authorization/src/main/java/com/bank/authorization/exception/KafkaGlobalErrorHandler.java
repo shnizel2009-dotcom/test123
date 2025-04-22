@@ -11,22 +11,19 @@ import java.util.Arrays;
 
 @Slf4j
 @Component
-@Aspect
-public class GlobalExceptionHandler {
+public class KafkaGlobalErrorHandler {
+
     @Bean
     public DefaultErrorHandler errorHandler() {
 
         FixedBackOff fixedBackOff = new FixedBackOff(1000L, 1L);
 
         return new DefaultErrorHandler((consumerRecord, exception) -> {
-            log.error("в классе {} произошла ошибка: {}. Стек вызовов: {}. Топик: {}. Сообщение: {}",
-                    exception
-                            .getClass()
-                            .getSimpleName()
+            log.error("Kafka error: {} on topic={}, value={}"
                     , exception.getMessage()
-                    , Arrays.toString(exception.getStackTrace())
-                    , consumerRecord.topic(), consumerRecord.value());
-
+                    , consumerRecord.topic()
+                    , consumerRecord.value()
+                    , exception);
         }, fixedBackOff);
 
     }

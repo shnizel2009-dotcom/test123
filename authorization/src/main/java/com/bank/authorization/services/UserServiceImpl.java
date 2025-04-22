@@ -1,18 +1,16 @@
 package com.bank.authorization.services;
 
 import com.bank.authorization.dto.UserDto;
-import com.bank.authorization.entity.Role;
 import com.bank.authorization.entity.User;
 import com.bank.authorization.mapper.UserMapper;
 import com.bank.authorization.repository.UserRepository;
-import com.bank.authorization.util.JwtTokenGeneration;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 @RequiredArgsConstructor
 @Slf4j
 @Service
@@ -20,7 +18,6 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
-    private final JwtTokenGeneration tokenGeneration;
 
 
     @Transactional
@@ -32,13 +29,13 @@ public class UserServiceImpl implements UserService {
         }
         userDto.setPassword(passwordEncoder.encode(userDto.getPassword()));
         User user = userMapper.toUser(userDto);
-        if (userRepository.existsById(userDto.getProfileId())) {
+        if (userRepository.existsByProfileId(userDto.getProfileId())) {
             log.error("Пользователь с ProfileId " + userDto.getProfileId() + " уже существует");
             throw new IllegalStateException("Ошибка создания пользователя");
         }
         userRepository.save(user);
 
-        return userDto;
+        return userMapper.toUserDto(user);
     }
 
     @Transactional
@@ -63,10 +60,11 @@ public class UserServiceImpl implements UserService {
         return userDto;
 
     }
+
     @Transactional
     @Override
-    public UserDto updateUser(Long profileId, UserDto userDto) {
-        User user = userRepository.findByProfileId(profileId).orElseThrow(() -> new RuntimeException("User not found"));
+    public UserDto updateUser( UserDto userDto,Long profileId) {
+        User user = userRepository.findByProfileId(profileId).orElseThrow(() -> new EntityNotFoundException("Пользователя не существует"));
         if (userDto.getProfileId() == null) {
             userDto.setProfileId(user.getProfileId());
         } else if (!userDto.getProfileId().equals(profileId)) {
@@ -74,15 +72,10 @@ public class UserServiceImpl implements UserService {
             userDto.setProfileId(profileId);
         }
 
+        updatePassword(user, userDto);
 
-        if (userDto.getPassword() != null
-                && !passwordEncoder.matches(userDto.getPassword(), user.getPassword())) {
-            user.setPassword(passwordEncoder.encode(userDto.getPassword()));
-        }
+        updateRole(user, userDto);
 
-        if (userDto.getRoles() != null && !userDto.getRoles().equals(user.getRoles())) {
-            user.setRoles(userDto.getRoles());
-        }
         try {
             userRepository.save(user);
             log.info("Пользователь с ProfileId {} успешно обновлен.", profileId);
@@ -91,6 +84,20 @@ public class UserServiceImpl implements UserService {
             throw new RuntimeException("Ошибка при обновлении пользователя", e);
         }
         return userDto;
+    }
+
+    private void updatePassword(User user, UserDto userDto){
+        if (userDto.getPassword() != null
+                && !passwordEncoder.matches(userDto.getPassword(), user.getPassword())) {
+            user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        }
+
+    }
+
+    private void updateRole(User user, UserDto userDto){
+        if (userDto.getRoles() != null && !userDto.getRoles().equals(user.getRoles())) {
+            user.setRoles(userDto.getRoles());
+        }
     }
 
 }

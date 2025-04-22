@@ -42,11 +42,11 @@ public class User implements UserDetails {
     @Column(name = "role")
     private Role roles;
 
-    @NotNull(message = "Поле profile_id не может пустым")
+    @NotNull(message = "Поле profile_id не может быть  пустым")
     @Column(name = "profile_id")
     private Long profileId;
 
-    @NotNull(message = "Поле password не может пустым")
+    @NotNull(message = "Поле password не может быть  пустым")
     @Column(name = "password")
     private String password;
 

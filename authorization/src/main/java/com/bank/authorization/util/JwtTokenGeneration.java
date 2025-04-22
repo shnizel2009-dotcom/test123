@@ -23,6 +23,8 @@ import java.util.Date;
 @Setter
 public class JwtTokenGeneration {
 
+    private static final long EXPIRATION_SECONDS = 3600L;
+
     @Value("${jwt.secret-key}")
     private String secretKey;
 
@@ -40,7 +42,7 @@ public class JwtTokenGeneration {
                 .claim("profileID", userDto.getProfileId())
                 .issuedAt(Date.from(Instant.now()))
                 .expiration(Date.from(
-                        Instant.now().plusSeconds(3600)))
+                        Instant.now().plusSeconds(EXPIRATION_SECONDS)))
                 .signWith(key)
                 .compact();
     }
@@ -60,7 +62,7 @@ public class JwtTokenGeneration {
         return extractClaim(token, Claims::getSubject);
     }
 
-    public <T> T extractClaim(String token, ClaimsResolver<T> claimsResolver) {
+    private  <T> T extractClaim(String token, ClaimsResolver<T> claimsResolver) {
         final Claims claims = extractAllClaims(token);
         return claimsResolver.resolve(claims);
     }
@@ -81,13 +83,32 @@ public class JwtTokenGeneration {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    public Boolean validateToken(String token, Long profileId) {
+    public boolean validateToken(String token, Long profileId) {
         try {
             Claims claims = extractAllClaims(token);
-            Long extractedProfileId = claims.get("profileID", Long.class);
-            return (profileId.equals(extractedProfileId) && !isTokenExpired(token));
+
+            if (claims == null || claims.isEmpty()) {
+                log.error("Claims из токена пусты или отсутствуют");
+                return false;
+            }
+
+            Object profileIdClaim = claims.get("profileID");
+            if (!(profileIdClaim instanceof Number)) {
+                log.error("Claim profileID имеет некорректный тип: {}", profileIdClaim != null ? profileIdClaim.getClass().getSimpleName() : "null");
+                return false;
+            }
+
+            Long extractedProfileId = ((Number) profileIdClaim).longValue();
+
+            boolean isValid = profileId.equals(extractedProfileId) && !isTokenExpired(token);
+            if (!isValid) {
+                log.warn("Токен не прошёл проверку: либо истёк, либо profileId не совпадает");
+            }
+
+            return isValid;
+
         } catch (Exception e) {
-            log.error("Ошибка при верификации токена: " + e.getMessage());
+            log.error("Ошибка при верификации токена: {}", e.getMessage(), e);
             return false;
         }
     }
