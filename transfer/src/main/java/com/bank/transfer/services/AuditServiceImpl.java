@@ -4,6 +4,8 @@ import com.bank.transfer.entities.Audit;
 import com.bank.transfer.enums.OperationType;
 import com.bank.transfer.exceptions.GetIdException;
 import com.bank.transfer.repositories.AuditRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +26,7 @@ import java.util.Optional;
 public class AuditServiceImpl implements AuditService {
 
     private final AuditRepository auditRepository;
+    private final ObjectMapper objectMapper;
 
     private Audit buildAudit(Object entity, String entityJson, String newEntityJson, OperationType operation, Audit previousAudit) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -52,7 +55,15 @@ public class AuditServiceImpl implements AuditService {
     }
 
     @Override
-    public void createAudit(String entityJson, String newEntityJson, Object entity) {
+    public void createAudit(Object entity, Object newEntity) {
+        String entityJson;
+        String newEntityJson;
+        try {
+            entityJson = objectMapper.writeValueAsString(entity);
+            newEntityJson = objectMapper.writeValueAsString(newEntity);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
         try {
             Audit audit = buildAudit(entity, entityJson, newEntityJson, OperationType.CREATE, null);
             auditRepository.save(audit);
@@ -63,7 +74,15 @@ public class AuditServiceImpl implements AuditService {
     }
 
     @Override
-    public void updateAudit(String entityJson, String newEntityJson, Object entity) {
+    public void updateAudit(Object entity, Object newEntity) {
+        String entityJson;
+        String newEntityJson;
+        try {
+            entityJson = objectMapper.writeValueAsString(entity);
+            newEntityJson = objectMapper.writeValueAsString(newEntity);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
         try {
             Long entityId = extractId(entity);
             Optional<Audit> previousAudit = auditRepository.findById(entityId);

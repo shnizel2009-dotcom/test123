@@ -26,7 +26,10 @@ spring:
     name: transfer-app
 
   kafka:
+    group-id: my_group
+    trusted-packages: com.bank.transfer.dto
     bootstrap-servers: localhost:9092
+    auto-offset-reset: earliest
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -55,4 +58,3 @@ kafka:
     suspicious-update: suspicious-transfers.update
     request-transfer: request.transfer
     audit: audit
-  group-id: my_group

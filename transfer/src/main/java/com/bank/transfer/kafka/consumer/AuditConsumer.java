@@ -15,7 +15,7 @@ public class AuditConsumer {
     private final AuditService auditService;
     private final AuditMapper auditMapper;
 
-    @KafkaListener(topics = "${kafka.topics.audit}", groupId = "${kafka.group-id}")
+    @KafkaListener(topics = "${kafka.topics.audit}", groupId = "${spring.kafka.group-id}")
     public void consumeAudit(AuditDto dto) {
         Audit audit = auditMapper.toEntity(dto);
         auditService.saveAudit(audit);

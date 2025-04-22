@@ -1,5 +1,6 @@
 package com.bank.transfer.entities;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
@@ -17,5 +18,6 @@ import lombok.Setter;
 public class CardTransfer extends Transfer {
 
     @NotNull
+    @Column(unique = true)
     private Long cardNumber;
 }

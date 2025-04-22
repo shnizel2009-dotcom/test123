@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public abstract class TransferDto {
+
     Long id;
 
     @NotNull

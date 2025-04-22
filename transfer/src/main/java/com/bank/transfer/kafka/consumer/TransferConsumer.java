@@ -12,12 +12,12 @@ import org.springframework.stereotype.Component;
 public class TransferConsumer {
     private final TransferService transferService;
 
-    @KafkaListener(topics = "${kafka.topics.request-transfer}", groupId = "${kafka.group-id}")
+    @KafkaListener(topics = "${kafka.topics.request-transfer}", groupId = "${spring.kafka.group-id}")
     public void checkUpTransfer(TransferDto dto) {
         transferService.requestAntiFraud(dto);
     }
 
-    @KafkaListener(topics = "${kafka.topics.suspicious-update}", groupId = "${kafka.group-id}")
+    @KafkaListener(topics = "${kafka.topics.suspicious-update}", groupId = "${spring.kafka.group-id}")
     public void confirmTransfer(AntiFraudTransferDto dto) {
         transferService.processTransfer(dto);
     }

@@ -1,7 +1,7 @@
 package com.bank.transfer.aop;
 
 import com.bank.transfer.services.AuditService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -9,16 +9,38 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 @Aspect
 @Component
 @RequiredArgsConstructor
-@Transactional
 @Slf4j
 public class AuditAspect {
     private final AuditService auditService;
-    private final ObjectMapper objectMapper;
+
+    private Object handleAudit(ProceedingJoinPoint joinPoint, boolean isCreate) throws Throwable {
+        final Object oldEntity = joinPoint.getArgs()[0];
+        if (oldEntity == null) {
+            log.error("Cannot audit {}: entity is null ", joinPoint.getSignature().getName());
+            throw new IllegalArgumentException("Entity must not be null");
+        }
+        Object result = null;
+        try {
+            result = joinPoint.proceed();
+        } catch (JsonProcessingException e) {
+            log.error("Audit failed in {}: JSON serialization error", joinPoint.getSignature().getName(), e);
+        }
+
+        if (result == null) {
+            log.info("Result of proceed() is null {}", joinPoint.getSignature().getName());
+        }
+
+        if (isCreate) {
+            auditService.createAudit(oldEntity, result);
+        } else {
+            auditService.updateAudit(oldEntity, result);
+        }
+        return result;
+    }
 
     @Pointcut("execution(* com.bank.transfer.services.TransferService.requestAntiFraud(..))")
     public void savePointcut() {
@@ -31,27 +53,11 @@ public class AuditAspect {
 
     @Around("savePointcut()")
     public Object auditSave(ProceedingJoinPoint joinPoint) throws Throwable {
-        Object entity = joinPoint.getArgs()[0];
-        if (entity == null) {
-            log.error("Entity is null");
-            throw new IllegalArgumentException("Entity must not be null");
-        }
-        String entityJson = objectMapper.writeValueAsString(entity);
-        String newEntityJson = objectMapper.writeValueAsString(joinPoint.proceed());
-        auditService.createAudit(entityJson, newEntityJson, entity);
-        return newEntityJson;
+        return handleAudit(joinPoint, true);
     }
 
     @Around("updatePointcut()")
     public Object auditUpdate(ProceedingJoinPoint joinPoint) throws Throwable {
-        Object entity = joinPoint.getArgs()[0];
-        if (entity == null) {
-            log.error("Entity is null.");
-            throw new IllegalArgumentException("Entity must not be null");
-        }
-        String entityJson = objectMapper.writeValueAsString(entity);
-        String newEntityJson = objectMapper.writeValueAsString(joinPoint.proceed());
-        auditService.updateAudit(entityJson, newEntityJson, entity);
-        return newEntityJson;
+        return handleAudit(joinPoint, false);
     }
 }
