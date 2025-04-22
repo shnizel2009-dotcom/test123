@@ -31,7 +31,6 @@
                 <version>0.8.13</version>
                 <executions>
                     <execution>
-                        <id>prepare-agent</id>
                         <goals>
                             <goal>prepare-agent</goal>
                         </goals>
@@ -44,16 +43,6 @@
                         </goals>
                     </execution>
                 </executions>
-                <configuration>
-                    <excludes>
-                        <exclude>com/bank/account/audit_logging/**</exclude>
-                        <exclude>com/bank/account/entity/**</exclude>
-                        <exclude>com/bank/account/dto/**</exclude>
-                        <exclude>com/bank/account/mapper/**</exclude>
-                        <exclude>com/bank/account/exception/**</exclude>
-                        <exclude>com/bank/account/repository/**</exclude>
-                    </excludes>
-                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
