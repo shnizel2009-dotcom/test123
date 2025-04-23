@@ -23,9 +23,39 @@
 
     <build>
         <plugins>
+
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.8</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <!-- Фаза для генерации отчёта после тестов -->
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <excludes>
+                        <exclude>com/bank/history/Entities/</exclude>
+                        <exclude>com/bank/history/DTO/</exclude>
+                        <exclude>com/bank/history/Mappers/</exclude>
+                        <exclude>com/bank/history/Repositories/</exclude>
+                    </excludes>
+                </configuration>
             </plugin>
         </plugins>
     </build>
