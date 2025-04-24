@@ -2,85 +2,87 @@ package com.bank.history.Exceptions;
 
 import com.bank.history.DTO.ErrorResponseDto;
 import com.bank.history.configs.KafkaTopicConfig;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.ValidationException;
-import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.consumer.Consumer;
-import org.apache.kafka.clients.consumer.MockConsumer;
-import org.apache.kafka.common.TopicPartition;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.listener.ListenerExecutionFailedException;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.support.GenericMessage;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.ValidationException;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 class GlobalExceptionHandlerTest {
-@Autowired
-    private GlobalExceptionHandler handler;
-@Autowired
-    private KafkaTopicConfig kafkaTopicConfig;
 
-    @MockBean
+    @Mock
     private KafkaTemplate<String, ErrorResponseDto> kafkaTemplate;
 
-    private Consumer<?, ?> consumer;
+    @Mock
+    private KafkaTopicConfig kafkaTopicConfig;
 
+    @InjectMocks
+    private GlobalExceptionHandler globalExceptionHandlerTest;
+
+    @Captor
+    private ArgumentCaptor<ErrorResponseDto> errorCaptor;
+
+    @Value("${spring.kafka.topics.audit-history-errors}")
+    private String errorsTopic;
 
     @BeforeEach
     void setUp() {
-        consumer = new MockConsumer<>(null);
-        ((MockConsumer<?, ?>) consumer).assign(
-                java.util.Collections.singletonList(new TopicPartition("fake-topic", 0))
-        );
+        when(kafkaTopicConfig.getAuditHistoryErrorsTopic()).thenReturn(errorsTopic);
     }
 
-    private void testException(Throwable ex, String expectedType) {
-        Message<String> message = new GenericMessage<>("test");
-        var kafkaEx = new org.springframework.kafka.listener.ListenerExecutionFailedException("fail", ex);
+    private void testExceptionHandling(Throwable ex, String expectedType) {
+        final Message<String> message = new GenericMessage<>("test");
+        final ListenerExecutionFailedException kafkaException = new ListenerExecutionFailedException("Failed", ex);
 
-        handler.handleError(message, kafkaEx, consumer);
+        final Consumer<?, ?> consumer = mock(Consumer.class);
 
-        ArgumentCaptor<ErrorResponseDto> captor = ArgumentCaptor.forClass(ErrorResponseDto.class);
-        verify(kafkaTemplate, times(1)).send(
-                eq(kafkaTopicConfig.getAuditHistoryErrorsTopic()),
-                anyString(),
-                captor.capture()
-        );
+        globalExceptionHandlerTest.handleError(message, kafkaException, consumer);
 
-        ErrorResponseDto dto = captor.getValue();
-        assertThat(dto).isNotNull();
-        assertThat(dto.getErrorType()).isEqualTo(expectedType);
-        assertThat(dto.getMessage()).isEqualTo(ex.getMessage());
-        assertThat(dto.getTimestamp()).isNotNull();
-        assertThat(dto.getRequestId()).isNotNull();
+        verify(kafkaTemplate).send(eq(errorsTopic), anyString(), errorCaptor.capture());
+        final ErrorResponseDto sent = errorCaptor.getValue();
+        assert sent.getErrorType().equals(expectedType);
+        assert sent.getMessage().equals(ex.getMessage());
+        assertNotNull(sent.getTimestamp());
+        assertNotNull(sent.getRequestId());
+
     }
 
     @Test
-    void testEntityNotFound() {
-        testException(new EntityNotFoundException("not found"), "EntityNotFound");
+    void handleEntityNotFoundException() {
+        testExceptionHandling(new EntityNotFoundException("not found"), "EntityNotFound");
     }
 
     @Test
-    void testValidationError() {
-        testException(new ValidationException("bad"), "ValidationError");
+    void handleValidationException() {
+        testExceptionHandling(new ValidationException("invalid"), "ValidationError");
     }
 
     @Test
-    void testProcessingError() {
-        testException(new MessageProcessingException("processing"), "ProcessingError");
+    void handleProcessingException() {
+        testExceptionHandling(new MessageProcessingException("processing failed"), "ProcessingError");
     }
 
     @Test
-    void testGenericError() {
-        testException(new RuntimeException("unexpected"), "GeneralError");
+    void handleGeneralException() {
+        testExceptionHandling(new RuntimeException("unknown error"), "GeneralError");
     }
 }
