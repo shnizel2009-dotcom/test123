@@ -19,9 +19,12 @@ public class HistoryKafkaListener {
     private final HistoryKafkaProducer historyKafkaProducer;
     private final GlobalExceptionHandler globalExceptionHandler;
 
-    @KafkaListener(topics = "${spring.kafka.topics.audit-history}",
+    @KafkaListener(
+            topics = "${spring.kafka.topics.audit-history}",
             groupId = "${spring.kafka.consumer.group-id}",
-            errorHandler = "globalExceptionHandler")
+            containerFactory = "kafkaListenerContainerFactory",
+            errorHandler = "globalExceptionHandler"
+    )
     public void consumeHistoryEvent(HistoryDto historyDto) {
         try {
             final History history = historyMapper.toEntity(historyDto);
@@ -33,9 +36,12 @@ public class HistoryKafkaListener {
         }
     }
 
-    @KafkaListener(topics = "${spring.kafka.topics.audit-history-request}",
+    @KafkaListener(
+            topics = "${spring.kafka.topics.audit-history-request}",
             groupId = "${spring.kafka.consumer.group-id}",
-            errorHandler = "globalExceptionHandler")
+            containerFactory = "stringKafkaListenerContainerFactory",
+            errorHandler = "globalExceptionHandler"
+    )
     public void consumeHistoryRequest(String id) {
         try {
             final HistoryDto historyDto = historyService.getHistoryById(id);
