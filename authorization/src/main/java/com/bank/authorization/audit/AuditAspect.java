@@ -5,7 +5,7 @@ import com.bank.authorization.dto.UserDto;
 import com.bank.authorization.entity.User;
 import com.bank.authorization.repository.UserRepository;
 import com.bank.authorization.services.AuditService;
-import com.bank.authorization.util.AuthenticationService;
+import com.bank.authorization.util.SecurityContextService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;

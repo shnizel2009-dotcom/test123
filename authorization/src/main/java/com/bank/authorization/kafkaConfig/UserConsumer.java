@@ -22,7 +22,7 @@ public class UserConsumer {
         log.debug("Получено сообщение о создании пользователя " +
                 ", выполняем проверку токена и прав доступа.");
 
-        if (kafkaEventHandler.isAuthorizedKafka(record.headers())) {
+        if (!kafkaEventHandler.isAuthorizedKafka(record.headers())) {
             return;
         }
 
@@ -40,7 +40,7 @@ public class UserConsumer {
         log.debug("Получено сообщение об обновлении пользователя ." +
                 "Выполняем проверку токена  и прав доступа ");
 
-        if (kafkaEventHandler.isAuthorizedKafka(record.headers())) {
+        if (!kafkaEventHandler.isAuthorizedKafka(record.headers())) {
             return;
         }
 
@@ -64,7 +64,7 @@ public class UserConsumer {
         log.debug("Получено сообщение об удалении пользователя ." +
                 "Выполняем проверку токена и прав доступа ");
 
-        if (kafkaEventHandler.isAuthorizedKafka(record.headers())) {
+        if (!kafkaEventHandler.isAuthorizedKafka(record.headers())) {
             return;
         }
 
@@ -82,7 +82,7 @@ public class UserConsumer {
         log.debug("Получено сообщение о запросе данных  пользователя ." +
                 "Выполняем проверку токена");
 
-        if (kafkaEventHandler.isAuthorizedKafka(record.headers())) {
+        if (!kafkaEventHandler.isAuthorizedKafka(record.headers())) {
             return;
         }
 
