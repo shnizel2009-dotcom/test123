@@ -22,7 +22,6 @@ public class AuditAspect {
 
     @AfterReturning(pointcut = "createOperation()", returning = "suspiciousTransferDto")
     public void logCreate(AbstractSuspiciousTransferDto suspiciousTransferDto) {
-        log.info("Logging CREATE operation for suspiciousTransferDto: {}", suspiciousTransferDto);
         auditService.logAudit(suspiciousTransferDto);
     }
 }

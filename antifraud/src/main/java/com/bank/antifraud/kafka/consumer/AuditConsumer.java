@@ -1,8 +1,8 @@
 package com.bank.antifraud.kafka.consumer;
 
-import com.bank.antifraud.dto.AuditDto;
+import com.bank.antifraud.dto.AbstractSuspiciousTransferDto;
 
 public interface AuditConsumer {
 
-    void handleAuditEvent(AuditDto auditDto);
+    void handleAuditEvent(AbstractSuspiciousTransferDto dto);
 }

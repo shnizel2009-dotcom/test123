@@ -50,12 +50,12 @@ public class SuspiciousTransferServiceImpl implements SuspiciousTransferService 
         savedDto.setAmount(dto.getAmount());
         final TransferAntiFraudDto processedKafkaDto = toTransferAntiFraudDto(savedDto);
         suspiciousTransferProducer.sendApprovedEvent(processedKafkaDto);
-        log.info("Transfer with ID: {} is approved", dto.getTransferId());
+        log.info("Transfer with ID: {} is approved and sent to Kafka", dto.getTransferId());
     }
 
     private void blockTransfer(TransferAntiFraudDto kafkaDto) {
         suspiciousTransferProducer.sendBlockedEvent(kafkaDto);
-        log.info("Transfer with ID: {} is blocked", kafkaDto.getTransferId());
+        log.info("Transfer with ID: {} is blocked and sent to Kafka", kafkaDto.getTransferId());
     }
 
     private AbstractSuspiciousTransferDto toSuspiciousTransferDto(TransferAntiFraudDto dto) {

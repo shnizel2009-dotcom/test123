@@ -11,12 +11,12 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class AuditProducerImpl implements AuditProducer {
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<String, AuditDto> kafkaTemplate;
 
     @Override
     public void sendAuditEvent(AuditDto auditDto) {
         log.info("Sending audit event: {}", auditDto);
-        kafkaTemplate.send("audit-events", auditDto);
-        log.info("Audit event sent successfully");
+        kafkaTemplate.send("audit-events-from-antifraud", auditDto);
+        log.info("Audit event sent to Kafka successfully");
     }
 }

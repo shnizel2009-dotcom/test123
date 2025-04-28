@@ -1,9 +1,12 @@
 package com.bank.antifraud.config;
 
+import com.bank.antifraud.config.properties.AntifraudKafkaProperties;
 import com.bank.antifraud.dto.AuditDto;
+import com.bank.antifraud.dto.TransferAntiFraudDto;
+import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
@@ -14,64 +17,49 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Configuration
+@RequiredArgsConstructor
+@EnableConfigurationProperties(AntifraudKafkaProperties.class)
 public class KafkaConsumerConfig {
 
-    @Value("${spring.kafka.retries}")
-    private Integer retries;
-
-    @Value("${spring.kafka.bootstrap-servers}")
-    private String bootstrapServers;
-
-    @Value("${spring.kafka.trusted-packages}")
-    private String trustedPackages;
-
-    @Value("${spring.kafka.group-id-config}")
-    private String groupIdConfig;
+    private final AntifraudKafkaProperties kafkaProperties;
 
     @Bean
-    public ConsumerFactory<String, Object> consumerFactory() {
-        final JsonDeserializer<Object> deserializer = new JsonDeserializer<>(Object.class);
-        deserializer.addTrustedPackages(trustedPackages);
-        return new DefaultKafkaConsumerFactory<>(
-                Map.of(
-                        ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers,
-                        ConsumerConfig.GROUP_ID_CONFIG, groupIdConfig,
-                        ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
-                        ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class
-                ),
-                new StringDeserializer(),
-                deserializer
-        );
-    }
-
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, Object> kafkaListenerContainerFactory() {
-        final ConcurrentKafkaListenerContainerFactory<String, Object> factory =
-                new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(consumerFactory());
-        factory.setConcurrency(retries);
-        return factory;
+    public ConsumerFactory<String, TransferAntiFraudDto> transferAntifraudConsumerFactory() {
+        return  createConsumerFactory(TransferAntiFraudDto.class);
     }
 
     @Bean
     public ConsumerFactory<String, AuditDto> auditConsumerFactory() {
-        final Map<String, Object> props = new HashMap<>();
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, groupIdConfig);
-        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
-        final JsonDeserializer<AuditDto> deserializer = new JsonDeserializer<>(AuditDto.class);
-        deserializer.addTrustedPackages("*");
-        deserializer.setRemoveTypeHeaders(false);
-        deserializer.setUseTypeMapperForKey(true);
-        return new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), deserializer);
+        return createConsumerFactory(AuditDto.class);
+    }
+
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, TransferAntiFraudDto> kafkaListenerContainerFactory() {
+        return createConcurrentKafkaListenerContainerFactory(TransferAntiFraudDto.class);
     }
 
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, AuditDto> auditKafkaListenerContainerFactory() {
-        final ConcurrentKafkaListenerContainerFactory<String, AuditDto> factory =
+        return createConcurrentKafkaListenerContainerFactory(AuditDto.class);
+    }
+
+    private <V> ConsumerFactory<String, V> createConsumerFactory(Class<V> vClass) {
+        final Map<String, Object> props = new HashMap<>();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaProperties.getBootstrapServers());
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, kafkaProperties.getGroupIdConfig());
+        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
+        final JsonDeserializer<V> deserializer = new JsonDeserializer<>(vClass);
+        deserializer.addTrustedPackages(kafkaProperties.getTrustedPackages());
+        deserializer.setRemoveTypeHeaders(false);
+        return new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), deserializer);
+    }
+
+    private <V> ConcurrentKafkaListenerContainerFactory<String, V>
+            createConcurrentKafkaListenerContainerFactory(Class<V> valueType) {
+        final ConcurrentKafkaListenerContainerFactory<String, V> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(auditConsumerFactory());
+        factory.setConsumerFactory(createConsumerFactory(valueType));
         return factory;
     }
 }

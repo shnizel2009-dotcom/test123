@@ -1,6 +1,6 @@
 package com.bank.antifraud.kafka.consumer;
 
-import com.bank.antifraud.dto.AuditDto;
+import com.bank.antifraud.dto.AbstractSuspiciousTransferDto;
 import com.bank.antifraud.services.AuditService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,14 +16,12 @@ public class AuditConsumerImpl implements AuditConsumer {
 
     @Override
     @KafkaListener(
-            topics = "audit-events",
+            topics = "audit-events-for-antifraud",
             groupId = "antifraud-audit-group",
             containerFactory = "auditKafkaListenerContainerFactory"
     )
-    public void handleAuditEvent(AuditDto auditDto) {
-        log.info("Received audit event: {}", auditDto);
-        //auditService.logAudit();//TODO
-        log.info("Audit event persisted successfully for entity: {}, operation: {}",
-                auditDto.getEntityType(), auditDto.getOperationType());
+    public void handleAuditEvent(AbstractSuspiciousTransferDto transferDto) {
+        log.info("Received audit event: {}", transferDto);
+        auditService.logAudit(transferDto);
     }
 }
