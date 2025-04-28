@@ -16,6 +16,11 @@ import static com.bank.publicinfo.util.IdParserUtil.parseId;
 @Slf4j
 public class BankKafkaListener {
 
+    public static final String CREATE_RESPONSE_TOPIC = "bank.create.response";
+    public static final String UPDATE_RESPONSE_TOPIC = "bank.update.response";
+    public static final String DELETE_RESPONSE_TOPIC = "bank.delete.response";
+    public static final String GET_RESPONSE_TOPIC = "bank.get.response";
+
     private final BankDetailsService bankDetailsService;
     private final BankKafkaProducer kafkaProducer;
 
@@ -82,8 +87,4 @@ public class BankKafkaListener {
         BankDetailsDto bankDetailsDto = bankDetailsService.getBankDetailsById(bankId);
         kafkaProducer.sendMessage(getResponseTopic, bankDetailsDto);
     }
-
 }
-
-
-

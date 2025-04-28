@@ -16,6 +16,11 @@ import static com.bank.publicinfo.util.IdParserUtil.parseId;
 @Slf4j
 public class LicenseKafkaListener {
 
+    public static final String CREATE_RESPONSE_TOPIC = "license.create.response";
+    public static final String UPDATE_RESPONSE_TOPIC = "license.update.response";
+    public static final String DELETE_RESPONSE_TOPIC = "license.delete.response";
+    public static final String GET_RESPONSE_TOPIC = "license.get.response";
+
     private final LicenseService licenseService;
     private final LicenseKafkaProducer kafkaProducer;
 
@@ -88,5 +93,3 @@ public class LicenseKafkaListener {
     }
 
 }
-
-
