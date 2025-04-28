@@ -22,12 +22,12 @@ public class KafkaEventHandler {
 
         if (!jwtTokenFilter.validateAndExtractToken(headers)) {
             log.error(TOKEN_VALIDATION_FAILED);
-            return true;
+            return false;
         } else if (!jwtTokenFilter.roleAuth(headers)) {
             log.error(NO_RIGHTS);
-            return true;
-        } else {
             return false;
+        } else {
+            return true;
         }
     }
 
