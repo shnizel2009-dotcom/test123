@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: antifraud-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: antifraud-postgres
+  template:
+    metadata:
+      labels:
+        app: antifraud-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:14
+          env:
+            - name: POSTGRES_DB
+              value: antifraud_db
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: antifraud-db-secret
+                  key: SPRING_DATASOURCE_USERNAME
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: antifraud-db-secret
+                  key: SPRING_DATASOURCE_PASSWORD
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: antifraud-pvc

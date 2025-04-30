@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: antifraud-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: antifraud-service
+  template:
+    metadata:
+      labels:
+        app: antifraud-service
+    spec:
+      containers:
+        - name: antifraud-service
+          image: ghcr.io/rushan600/antifraud-app:latest
+          ports:
+            - containerPort: 8085
+          envFrom:
+            - configMapRef:
+                name: antifraud-config
+            - secretRef:
+                name: antifraud-db-secret
+          resources:
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+      imagePullSecrets:
+        - name: regcred
