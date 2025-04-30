@@ -35,10 +35,9 @@ public class AuditServiceImpl implements AuditService {
     @Override
     @Transactional
     public void logAudit(@Valid AbstractSuspiciousTransferDto dto) {
-        final OperationType operationType = getOperationType(dto);
         final AuditDto auditDto = new AuditDto();
         auditDto.setEntityType(dto.getEntityType());
-        auditDto.setOperationType(operationType.name());
+        auditDto.setOperationType(getOperationType(dto).name());
         auditDto.setTransferId(dto.getTransferId());
         auditDto.setCreatedBy("SYSTEM"); //TODO брать из пришедшего с кафки аудита
         auditDto.setModifiedBy("antifraud");
@@ -50,6 +49,11 @@ public class AuditServiceImpl implements AuditService {
         log.info("Audit event saved successfully: {}", auditDtoFromRep);
         auditProducer.sendAuditEvent(auditDtoFromRep);
         log.info("Audit event sent to Kafka");
+    }
+
+    @Override
+    public void logAudit(@Valid AuditDto auditDto) {
+        auditRepository.save(auditMapper.toEntity(auditDto));
     }
 
     private OperationType getOperationType(AbstractSuspiciousTransferDto dto) {

@@ -22,7 +22,7 @@ public class AuditConsumerImpl implements AuditConsumer {
     )
     public void handleAuditEvent(AuditDto auditDto) {
         log.info("Received audit event: {}", auditDto);
-        //auditService.logAudit();//TODO
+        auditService.logAudit(auditDto);
         log.info("Audit event persisted successfully for entity: {}, operation: {}",
                 auditDto.getEntityType(), auditDto.getOperationType());
     }

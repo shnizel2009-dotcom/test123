@@ -11,14 +11,13 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class SuspiciousTransferProducerImpl implements SuspiciousTransferProducer {
 
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final KafkaTemplate<String, TransferAntiFraudDto> kafkaTemplate;
 
     @Override
     public void sendApprovedEvent(TransferAntiFraudDto kafkaDto) {
         log.info("Sending approve event for suspicious transfer with ID: {}",
                 kafkaDto.getTransferId());
-        kafkaTemplate.send("suspicious-transfers.approved",
-                kafkaDto.getEntityType().name(), kafkaDto);
+        kafkaTemplate.send("suspicious-transfers.approved", kafkaDto);
         log.info("Approve event sent successfully");
     }
 
@@ -26,8 +25,7 @@ public class SuspiciousTransferProducerImpl implements SuspiciousTransferProduce
     public void sendBlockedEvent(TransferAntiFraudDto kafkaDto) {
         log.info("Sending block event for suspicious transfer with ID: {}",
                 kafkaDto.getTransferId());
-        kafkaTemplate.send("suspicious-transfers.blocked",
-                kafkaDto.getTransferId());
+        kafkaTemplate.send("suspicious-transfers.blocked", kafkaDto);
         log.info("Block event sent successfully");
     }
 }

@@ -62,7 +62,19 @@
                         </goals>
                     </execution>
                 </executions>
+                <configuration>
+                    <excludes>
+                        <exclude>com/bank/antifraud/aspects/</exclude>
+                        <exclude>com/bank/antifraud/config/</exclude>
+                        <exclude>com/bank/antifraud/dto/</exclude>
+                        <exclude>com/bank/antifraud/entities/</exclude>
+                        <exclude>com/bank/antifraud/enums/</exclude>
+                        <exclude>com/bank/antifraud/mappers/</exclude>
+                        <exclude>com/bank/antifraud/repositories/</exclude>
+                    </excludes>
+                </configuration>
             </plugin>
+
         </plugins>
     </build>
 </project>
